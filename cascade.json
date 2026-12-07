@@ -455,24 +455,24 @@
    "fleet_coalition": -94.27372779846306
   },
   "consistent national pathway, no capacity payment": {
-   "Port Augusta": -8.042826621516989,
-   "Muja": -4.238972544340003,
-   "Loy Yang": -6.12177352308755,
-   "Liddell": -7.889274224859019,
-   "Mount Piper": -7.917838790779658,
-   "Tarong": -7.4370026250884225,
-   "Callide": -7.405304810081982,
-   "Gladstone (test)": -3.4206322265073776
+   "Port Augusta": -8.024841141843474,
+   "Muja": -4.28777649422408,
+   "Loy Yang": -6.133087069036024,
+   "Liddell": -7.868054820955197,
+   "Mount Piper": -7.8965727497225435,
+   "Tarong": -7.423740482332606,
+   "Callide": -7.392988806371176,
+   "Gladstone (test)": -3.4458335519145473
   },
   "consistent national pathway, capacity AUD 78/kW-yr": {
-   "Port Augusta": -7.116798205832748,
-   "Muja": -3.312944128655758,
-   "Loy Yang": -5.195745107403305,
-   "Liddell": -6.963245809174782,
-   "Mount Piper": -6.991810375095418,
-   "Tarong": -6.510974209404186,
-   "Callide": -6.479276394397743,
-   "Gladstone (test)": -2.9576180186652623
+   "Port Augusta": -7.098812726159234,
+   "Muja": -3.361748078539841,
+   "Loy Yang": -5.207058653351783,
+   "Liddell": -6.942026405270961,
+   "Mount Piper": -6.970544334038302,
+   "Tarong": -6.49771206664836,
+   "Callide": -6.466960390686929,
+   "Gladstone (test)": -2.982819344072425
   }
  },
  "breakeven_module_bn": {
@@ -552,30 +552,30 @@
   "power_aud_mwh": 95.0
  },
  "national_values": {
-  "power": 93.33320179424892,
-  "steam": 83.92550110920608,
-  "low": 45.3332863550889
+  "power": 93.56339155491588,
+  "steam": 82.84447843572991,
+  "low": 45.41549698389853
  },
  "consistent": {
   "consistent national pathway, no capacity payment": {
-   "Port Augusta": 1.1164279509512198,
-   "Muja": 2.86112692678671,
-   "Loy Yang": 1.9975499144538844,
-   "Liddell": 1.1868572323464832,
-   "Mount Piper": 1.173755633840301,
-   "Tarong": 1.3942988904409503,
-   "Callide": 1.4088376041445372,
-   "Gladstone (test)": 1.6675438040465451
+   "Port Augusta": 1.1246772810636685,
+   "Muja": 2.838742208646181,
+   "Loy Yang": 1.9923607742794047,
+   "Liddell": 1.1965898539210684,
+   "Mount Piper": 1.1835096462937145,
+   "Tarong": 1.400381785956597,
+   "Callide": 1.4144865377284077,
+   "Gladstone (test)": 1.6444258159526726
   },
   "consistent national pathway, capacity AUD 78/kW-yr": {
-   "Port Augusta": 1.5411658077891843,
-   "Muja": 3.2858647836155797,
-   "Loy Yang": 2.422287771282754,
-   "Liddell": 1.6115950891844477,
-   "Mount Piper": 1.5984934906691706,
-   "Tarong": 1.81903674726982,
-   "Callide": 1.8335754609734067,
-   "Gladstone (test)": 2.0922816608754147
+   "Port Augusta": 1.549415137892538,
+   "Muja": 3.2634800654750507,
+   "Loy Yang": 2.4170986311082743,
+   "Liddell": 1.621327710759033,
+   "Mount Piper": 1.608247503131679,
+   "Tarong": 1.8251196427854666,
+   "Callide": 1.8392243945572773,
+   "Gladstone (test)": 2.069163672790637
   }
  }
 }

@@ -1,0 +1,128 @@
+{
+ "segments": {
+  "ldv_petrol": {
+   "el": 152.0252888888889,
+   "ers": 0.0,
+   "dropin": 0.0,
+   "jet": 0.0,
+   "ethanol": 0.0,
+   "methane": 0.0,
+   "methanol": 0.0,
+   "ammonia": 0.0
+  },
+  "ldv_diesel": {
+   "el": 64.93000355555557,
+   "ers": 0.0,
+   "dropin": 0.0,
+   "jet": 0.0,
+   "ethanol": 0.0,
+   "methane": 0.0,
+   "methanol": 0.0,
+   "ammonia": 0.0
+  },
+  "hdv": {
+   "el": 117.27981892222223,
+   "ers": 19.940048111632706,
+   "dropin": 0.7563905217006379,
+   "jet": 0.0,
+   "ethanol": 0.0,
+   "methane": 0.0,
+   "methanol": 0.0,
+   "ammonia": 0.0
+  },
+  "rail": {
+   "el": 6.433333333333334,
+   "ers": 0.0,
+   "dropin": 6.433333333333334,
+   "jet": 0.0,
+   "ethanol": 0.0,
+   "methane": 0.0,
+   "methanol": 0.0,
+   "ammonia": 0.0
+  },
+  "mining": {
+   "el": 55.97,
+   "ers": 0.0,
+   "dropin": 37.313333333333325,
+   "jet": 0.0,
+   "ethanol": 0.0,
+   "methane": 0.0,
+   "methanol": 0.0,
+   "ammonia": 0.0
+  },
+  "farm": {
+   "el": 7.398333333333333,
+   "ers": 0.0,
+   "dropin": 17.262777777777778,
+   "jet": 0.0,
+   "ethanol": 0.0,
+   "methane": 0.0,
+   "methanol": 0.0,
+   "ammonia": 0.0
+  },
+  "construction": {
+   "el": 6.4333333333333345,
+   "ers": 0.0,
+   "dropin": 9.650000000000002,
+   "jet": 0.0,
+   "ethanol": 0.0,
+   "methane": 0.0,
+   "methanol": 0.0,
+   "ammonia": 0.0
+  },
+  "aviation": {
+   "el": 0.0,
+   "ers": 0.0,
+   "dropin": 0.0,
+   "jet": 103.65149999999997,
+   "ethanol": 0.0,
+   "methane": 0.0,
+   "methanol": 0.0,
+   "ammonia": 0.0
+  },
+  "shipping": {
+   "el": 0.0,
+   "ers": 0.0,
+   "dropin": 4.512541777231657,
+   "jet": 0.0,
+   "ethanol": 0.0,
+   "methane": 3.466858333333334,
+   "methanol": 3.5767943338794552,
+   "ammonia": 0.0
+  }
+ },
+ "demand": {
+  "ldv_petrol": 152.0252888888889,
+  "ldv_diesel": 64.93000355555557,
+  "hdv": 137.97625755555558,
+  "rail": 12.866666666666667,
+  "mining": 93.28333333333333,
+  "farm": 24.66111111111111,
+  "construction": 16.083333333333336,
+  "aviation": 103.65149999999997,
+  "shipping": 11.556194444444447
+ },
+ "fuels": {
+  "e-Ammonia": 0.17068461133109394,
+  "Tasmanian kelp": 3.356307085758912,
+  "Bio- and e-methanol": 3.5767943338794552,
+  "Tallow and UCO HEFA": 6.0,
+  "Sorghum and cane ethanol": 8.0,
+  "Canola HVO": 12.0,
+  "Waste biomethane": 15.0,
+  "Forest and cane residue HTL": 18.799999999999997,
+  "Arid-land hemp and bamboo HTL": 18.801058053625148,
+  "Cereal straw FT": 26.400000000000002,
+  "Electrofuels (FT)": 87.29721748643391
+ },
+ "generation": {
+  "wind": 308.54709149974286,
+  "pv": 117.62857820531214
+ },
+ "uses": {
+  "Vehicles, rail, catenary": 158.02825681019823,
+  "Electrolysers": 209.8120200372708,
+  "Air capture": 15.147010789293091,
+  "Refineries, HTL and pyrolysis": 3.6203515426059183
+ }
+}

@@ -85,42 +85,42 @@
   }
  },
  "grid_harvester": {
-  "units": 52.56489095335,
-  "area_pass_km2": 7008.6521264124685,
-  "energy_gwh": 4.58320422618408,
-  "conventional_gwh": 12.289476818882976,
-  "capex_bn": 0.3437743868349091,
+  "units": 32.35374974292134,
+  "area_pass_km2": 4313.833298624795,
+  "energy_gwh": 2.820967376994224,
+  "conventional_gwh": 7.56418686043584,
+  "capex_bn": 0.21159352331870557,
   "fleet": {
    "hours_per_year": 4000.0,
    "head_coverage_ha_h": 3.333333333,
    "pacific_passes_per_year": 3.0,
    "other_passes_per_year": 1.0,
    "throughput_t_wet_h": 266.688,
-   "biomass_throughput_units": 22.363902638470584,
-   "area_pass_km2_per_year": 7008.6521264124685,
+   "biomass_throughput_units": 11.84774133907132,
+   "area_pass_km2_per_year": 4313.833298624795,
    "coverage_km2_per_unit_year": 133.33333332,
-   "area_duty_units": 52.56489095335,
-   "engineering_units": 52.56489095335
+   "area_duty_units": 32.35374974292134,
+   "engineering_units": 32.35374974292134
   }
  },
  "shellfish": {
-  "sites": 96.276868045199,
-  "mussel_t": 4621.289666169552,
-  "oyster_t": 2310.644833084776,
+  "sites": 46.014221851997824,
+  "mussel_t": 2208.6826488958955,
+  "oyster_t": 1104.3413244479477,
   "margins_aud_m": {
-   "Manual": 1.259301434031203,
-   "ROV harvest": -2.943407218475598,
-   "ROV + shared kelp lease": 3.3530999516804165,
-   "Manual + shared kelp lease": 7.5558086041872174
+   "Manual": 0.6018660218241315,
+   "ROV harvest": -1.4067615150102704,
+   "ROV + shared kelp lease": 1.6025685941103878,
+   "Manual + shared kelp lease": 3.6111961309447893
   }
  },
  "drones": {
-  "drones": 6017.304252824937,
-  "pv_gwh": 0.8785264209124407,
-  "annual_aud_m": 21.253017412637753,
-  "share_of_farm_cost_pct": 0.9890978724983631,
-  "reseed_km2": 127.8677153725299,
-  "reseed_aud_m": 34.843952439014394
+  "drones": 2875.8888657498637,
+  "pv_gwh": 0.4198797743994801,
+  "annual_aud_m": 10.157591102676639,
+  "share_of_farm_cost_pct": 0.9537567076158316,
+  "reseed_km2": 61.1126383971846,
+  "reseed_aud_m": 16.653193963232802
  },
  "salmon": {
   "cost_aud_m": 417.0411495614084,
@@ -141,7 +141,7 @@
     "net_aud_m": 282.9588504385916
    }
   ],
-  "n_share_of_kelp_need_pct": 1.2051102778512774
+  "n_share_of_kelp_need_pct": 2.274776951249574
  },
  "kingfish": {
   "cost_aud_kg": 13.174713596673598,

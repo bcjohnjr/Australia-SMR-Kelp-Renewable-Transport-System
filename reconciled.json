@@ -1,172 +1,173 @@
 {
- "objective_annual_bn": 80.17614448039264,
- "annual_electricity_bn": 37.563871238805575,
+ "objective_annual_bn": 75.42567505255826,
+ "annual_electricity_bn": 33.83135449479831,
  "annual_electricity_parts_bn": {
-  "supply": 30.73914256220826,
-  "electrolysers_h2": 6.824728676597311
+  "supply": 27.91894182855241,
+  "electrolysers_h2": 5.912412666245904
  },
- "hourly_electricity_bn": 42.88104330400771,
+ "hourly_electricity_bn": 38.40892461558858,
  "hourly_parts_bn": {
-  "capacity": 34.01631869203576,
-  "links": 0.8639412394597568,
-  "turbine_vom_and_methane_store": 0.24621532483818231,
-  "networks": 7.754568047674014
+  "capacity": 30.606391082091196,
+  "links": 0.7826602625476494,
+  "turbine_vom_and_methane_store": 0.21036509631706873,
+  "networks": 6.809508174632667
  },
  "methane": {
-  "turbine_need_twh": 6.4611397660030185,
-  "assigned_in_annual_model_twh": 6.462,
-  "store_twh": 34.43866584788673,
-  "opening_twh": 17.897954896637575,
+  "turbine_need_twh": 6.869599296956633,
+  "assigned_in_annual_model_twh": 6.87,
+  "store_twh": 33.01109563512017,
+  "opening_twh": 17.166336180179414,
   "inventory": {
-   "opening_twh": 17.897954896637575,
-   "capacity_twh": 34.43866584788673,
-   "closing_twh": 17.90655723660739,
-   "production_twh": 6.462,
-   "use_mean_twh": 6.461139766003018,
+   "opening_twh": 17.166336180179414,
+   "capacity_twh": 33.01109563512017,
+   "closing_twh": 17.170343210613098,
+   "production_twh": 6.87,
+   "use_mean_twh": 6.869599296956632,
    "years": [
     {
      "year": "2015",
-     "opening": 17.897954896637575,
-     "production": 6.462,
-     "use": 4.770359342777119,
-     "lowest": 13.127595553860456,
-     "highest": 24.359954896637575,
-     "closing": 19.589595553860455
+     "opening": 17.166336180179414,
+     "production": 6.87,
+     "use": 4.966533186334446,
+     "lowest": 12.199802993844969,
+     "highest": 24.036336180179415,
+     "closing": 19.06980299384497
     },
     {
      "year": "2016",
-     "opening": 19.589595553860455,
-     "production": 6.462,
-     "use": 5.212646372807993,
-     "lowest": 14.376949181052463,
-     "highest": 26.051595553860455,
-     "closing": 20.838949181052463
+     "opening": 19.06980299384497,
+     "production": 6.87,
+     "use": 6.048787522876658,
+     "lowest": 13.021015470968312,
+     "highest": 25.93980299384497,
+     "closing": 19.891015470968313
     },
     {
      "year": "2017",
-     "opening": 20.838949181052463,
-     "production": 6.462,
-     "use": 20.838949181052463,
-     "lowest": 0.0,
-     "highest": 27.300949181052463,
-     "closing": 6.462
+     "opening": 19.891015470968313,
+     "production": 6.87,
+     "use": 19.89101547096831,
+     "lowest": 3.552713678800501e-15,
+     "highest": 26.761015470968314,
+     "closing": 6.8700000000000045
     },
     {
      "year": "2018",
-     "opening": 6.462,
-     "production": 6.462,
-     "use": 2.242008639397415,
-     "lowest": 4.2199913606025845,
-     "highest": 12.924,
-     "closing": 10.681991360602584
+     "opening": 6.8700000000000045,
+     "production": 6.87,
+     "use": 3.3791167354852116,
+     "lowest": 3.490883264514793,
+     "highest": 13.740000000000006,
+     "closing": 10.360883264514793
     },
     {
      "year": "2019",
-     "opening": 10.681991360602584,
-     "production": 6.462,
-     "use": 0.8440656176620859,
-     "lowest": 9.837925742940499,
-     "highest": 17.143991360602584,
-     "closing": 16.2999257429405
+     "opening": 10.360883264514793,
+     "production": 6.87,
+     "use": 1.4583977109394735,
+     "lowest": 8.90248555357532,
+     "highest": 17.230883264514794,
+     "closing": 15.77248555357532
     },
     {
      "year": "2020",
-     "opening": 16.2999257429405,
-     "production": 6.462,
-     "use": 2.9231386526426575,
-     "lowest": 13.37678709029784,
-     "highest": 22.761925742940498,
-     "closing": 19.838787090297842
+     "opening": 15.772485553575319,
+     "production": 6.87,
+     "use": 4.016889903841787,
+     "lowest": 11.755595649733532,
+     "highest": 22.64248555357532,
+     "closing": 18.625595649733533
     },
     {
      "year": "2021",
-     "opening": 19.838787090297842,
-     "production": 6.462,
-     "use": 1.4623629916627654,
-     "lowest": 18.376424098635077,
-     "highest": 26.300787090297842,
-     "closing": 24.838424098635077
+     "opening": 18.625595649733533,
+     "production": 6.87,
+     "use": 2.3017336479545834,
+     "lowest": 16.32386200177895,
+     "highest": 25.495595649733534,
+     "closing": 23.19386200177895
     },
     {
      "year": "2022",
-     "opening": 24.838424098635077,
-     "production": 6.462,
-     "use": 3.332360590718159,
-     "lowest": 21.506063507916917,
-     "highest": 31.300424098635077,
-     "closing": 27.968063507916916
+     "opening": 23.19386200177895,
+     "production": 6.87,
+     "use": 3.9267733970924605,
+     "lowest": 19.26708860468649,
+     "highest": 30.06386200177895,
+     "closing": 26.13708860468649
     },
     {
      "year": "2023",
-     "opening": 27.968063507916916,
-     "production": 6.462,
-     "use": 7.994840442815888,
-     "lowest": 19.973223065101028,
-     "highest": 34.43006350791691,
-     "closing": 26.435223065101024
+     "opening": 26.13708860468649,
+     "production": 6.87,
+     "use": 8.257211698625737,
+     "lowest": 17.87987690606075,
+     "highest": 33.00708860468649,
+     "closing": 24.74987690606075
     },
     {
      "year": "2024",
-     "opening": 26.435223065101024,
-     "production": 6.462,
-     "use": 14.990665828493634,
-     "lowest": 11.44455723660739,
-     "highest": 32.897223065101024,
-     "closing": 17.90655723660739
+     "opening": 24.74987690606075,
+     "production": 6.87,
+     "use": 14.449533695447654,
+     "lowest": 10.300343210613095,
+     "highest": 31.61987690606075,
+     "closing": 17.170343210613098
     }
    ],
-   "surplus_10yr_twh": 0.00860233996982629
+   "surplus_10yr_twh": 0.004007030433683667
   },
   "balance": {
    "waste_biomethane": 15.0,
-   "kelp_methane": 0.89605907429931,
+   "kelp_methane": 0.47470588244127404,
    "e_methane": 0.0,
-   "transport": 4.336707433289067,
-   "bio_methanol": 5.097351641010243,
-   "turbines": 6.462,
-   "reserve": 0.0
+   "transport": 3.466858333333334,
+   "bio_methanol": 5.365191500819183,
+   "turbines": 6.87,
+   "reserve": 0.0,
+   "crop_htl_offgas": 0.5296072691162014
   },
   "shortfall_twh": 0.0,
   "cost_bn": {
-   "turbine_vom": 0.019641864888649177,
-   "store": 0.10331599754366019,
-   "initial_fill": 0.12325746240587294
+   "turbine_vom": 0.02088358186274816,
+   "store": 0.09903328690536052,
+   "initial_fill": 0.09044822754896004
   },
-  "methane_price_aud_mwh": 119.0846751367202,
+  "methane_price_aud_mwh": 91.11051690625516,
   "fill_life_yr": 30
  },
- "reconciled_cost_bn": 85.49331654559478,
- "difference_bn": 5.3171720652021435,
- "difference_pct": 6.631863005712968,
- "turbine_twh_mean": 2.455233111081147,
+ "reconciled_cost_bn": 80.00324517334853,
+ "difference_bn": 4.57757012079027,
+ "difference_pct": 6.068981308553778,
+ "turbine_twh_mean": 2.6104477328435203,
  "turbine_source": "1-hour verification of the final fleet",
  "portfolio_hourly": {
-  "wind_gw": 93.42938851450837,
-  "pv_gw": 50.86650792590966,
-  "battery_gw": 7.205394598719238,
-  "battery_gwh": 45.647505765754964,
-  "turbine_gw": 14.92859629080105,
-  "turbine_gw_3h": 10.259298125804138,
-  "electrolyser_gw": 40.573559546756485,
-  "h2_store_twh_el": 11.883373414973788,
-  "links_gw": 6.537931967596688,
-  "wind_twh_potential": 344.9051212493698,
-  "pv_twh_potential": 128.50710623032856,
-  "wind_share_potential": 0.7285513580532953
+  "wind_gw": 83.77045441271495,
+  "pv_gw": 46.560544216280725,
+  "battery_gw": 6.973251758024028,
+  "battery_gwh": 44.4071122277305,
+  "turbine_gw": 15.42702087061404,
+  "turbine_gw_3h": 10.261930633779588,
+  "electrolyser_gw": 35.041760207276305,
+  "h2_store_twh_el": 10.607755485474875,
+  "links_gw": 5.92831003635727,
+  "wind_twh_potential": 308.54709149974286,
+  "pv_twh_potential": 117.62857820531214,
+  "wind_share_potential": 0.7239903951187082
  },
  "portfolio_annual": {
-  "wind_gw": 93.72288291896123,
-  "pv_gw": 45.84324815122534,
-  "wind_twh": 330.0546081169372,
-  "pv_twh": 120.47605614142017,
-  "electrolyser_gw": 39.805244760818816
+  "wind_gw": 83.10981507839841,
+  "pv_gw": 41.964417239814125,
+  "wind_twh": 295.65553263210495,
+  "pv_twh": 110.28248850623152,
+  "electrolyser_gw": 34.37956558279378
  },
- "residual_wtw_mt": 15.984859733526218,
+ "residual_wtw_mt": 16.35304400135984,
  "residual_range_mt": {
-  "lo": 9.639995777479955,
-  "hi": 26.37129391284367
+  "lo": 9.872053879936567,
+  "hi": 27.385722014670687
  },
- "wtw_reduction_pct": 91.79717883589475,
- "residual_wtw_annual_mt": 15.508002963086662,
+ "wtw_reduction_pct": 91.60824069350106,
+ "residual_wtw_annual_mt": 15.924386257575549,
  "rule": "hourly final fleet replaces the annual model's electricity supply; transport choices from the annual model"
 }

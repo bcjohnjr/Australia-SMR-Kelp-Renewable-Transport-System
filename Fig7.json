@@ -1,0 +1,59 @@
+{
+ "annual": [
+  [
+   "Petroleum\n(well to wheel)",
+   194.87026979784002,
+   "#8a8984"
+  ],
+  [
+   "This system\n(life cycle)",
+   16.35304400135984,
+   "#eb6834"
+  ],
+  [
+   "Less potential\nbiochar removal",
+   15.712219205729237,
+   "#1baf7a"
+  ]
+ ],
+ "crop_fuel_aud_mwh": {
+  "lo": 138.71979246124397,
+  "hi": 232.43449080514364,
+  "mean": 173.08055393077652
+ },
+ "pyro_h2_aud_mwh": 120.15650010143987,
+ "fossil_aud_l": {
+  "diesel_2025": 1.1624545454545454,
+  "diesel_2026": 1.5781818093385214,
+  "diesel_oct2026": 1.9993636363636365,
+  "jet_2025": 0.8781938727581468,
+  "jet_2026": 1.2921303166144593,
+  "jet_oct2026": 1.7114978270992602
+ },
+ "heat_aud_mwh": {
+  "CSP heat, molten salt\n(\u2264565 \u00b0C, by region)": [
+   24.10454709918869,
+   35.32249032452166
+  ],
+  "Heat pump (\u2264150 \u00b0C)": [
+   45.41549698389853,
+   null
+  ],
+  "HTGR heat (\u2264750 \u00b0C)": [
+   65.53128388447378,
+   null
+  ],
+  "Light-water SMR steam\n(\u2264290 \u00b0C)": [
+   49.81338418688833,
+   null
+  ],
+  "Thermal storage on PV": [
+   79.75664612926658,
+   null
+  ],
+  "Electric heating (any \u00b0C)": [
+   97.56339155491588,
+   null
+  ]
+ }
+}

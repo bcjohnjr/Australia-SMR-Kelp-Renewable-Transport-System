@@ -1,127 +1,161 @@
 {
- "segments": {
-  "ldv_petrol": {
-   "el": 152.0252888888889,
-   "ers": 0.0,
-   "dropin": 0.0,
-   "jet": 0.0,
-   "ethanol": 0.0,
-   "methane": 0.0,
-   "methanol": 0.0,
-   "ammonia": 0.0
+ "kelp_km2": {
+  "tas_se": 1000.0,
+  "tas_e": 437.94443287493175,
+  "bass": 0.0,
+  "bonney": 0.0,
+  "sa_gulfs": 0.0,
+  "sa_shelf": 0.0,
+  "wa_south": 0.0,
+  "wa_west": 0.0,
+  "nsw_south": 0.0
+ },
+ "ers_twh": {
+  "Hume (Sydney-Melbourne)": 5.151152714295552,
+  "Pacific (Sydney-Brisbane)": 4.708110941870698,
+  "Bruce (Brisbane-Cairns)": 3.5184121758005853,
+  "Inland (Melbourne-Brisbane via Newell)": 4.518981217590467,
+  "Western (Melbourne-Adelaide)": 2.0433910620754028,
+  "Eyre (Adelaide-Perth)": 0.0,
+  "Stuart (Port Augusta-Darwin)": 0.0,
+  "Great Northern (Perth-Port Hedland)": 0.0
+ },
+ "ers_built": {
+  "Hume (Sydney-Melbourne)": 1,
+  "Pacific (Sydney-Brisbane)": 1,
+  "Bruce (Brisbane-Cairns)": 1,
+  "Inland (Melbourne-Brisbane via Newell)": 1,
+  "Western (Melbourne-Adelaide)": 1,
+  "Eyre (Adelaide-Perth)": 0,
+  "Stuart (Port Augusta-Darwin)": 0,
+  "Great Northern (Perth-Port Hedland)": 0
+ },
+ "sites": {
+  "Port Augusta": {
+   "npv_bn": -6.556149725434895,
+   "breakeven_bn": 1.7983162687914955,
+   "lon": 137.74,
+   "lat": -32.53,
+   "built": false
   },
-  "ldv_diesel": {
-   "el": 64.93000355555557,
-   "ers": 0.0,
-   "dropin": 0.0,
-   "jet": 0.0,
-   "ethanol": 0.0,
-   "methane": 0.0,
-   "methanol": 0.0,
-   "ammonia": 0.0
+  "Muja": {
+   "npv_bn": -3.135393870885772,
+   "breakeven_bn": 3.3673010707616413,
+   "lon": 116.3,
+   "lat": -33.44,
+   "built": false
   },
-  "hdv": {
-   "el": 117.27981892222223,
-   "ers": 19.940048111632706,
-   "dropin": 0.0,
-   "jet": 0.0,
-   "ethanol": 0.0,
-   "methane": 0.7563905217006379,
-   "methanol": 0.0,
-   "ammonia": 0.0
+  "Loy Yang": {
+   "npv_bn": -4.803880610319613,
+   "breakeven_bn": 2.60202273820596,
+   "lon": 146.58,
+   "lat": -38.25,
+   "built": false
   },
-  "rail": {
-   "el": 6.433333333333334,
-   "ers": 0.0,
-   "dropin": 6.433333333333334,
-   "jet": 0.0,
-   "ethanol": 0.0,
-   "methane": 0.0,
-   "methanol": 0.0,
-   "ammonia": 0.0
+  "Liddell": {
+   "npv_bn": -6.411316184421657,
+   "breakeven_bn": 1.8647465065305369,
+   "lon": 150.98,
+   "lat": -32.37,
+   "built": false
   },
-  "mining": {
-   "el": 55.97,
-   "ers": 0.0,
-   "dropin": 37.31333333333333,
-   "jet": 0.0,
-   "ethanol": 0.0,
-   "methane": 0.0,
-   "methanol": 0.0,
-   "ammonia": 0.0
+  "Mount Piper": {
+   "npv_bn": -6.448501395656518,
+   "breakeven_bn": 1.8476909101218553,
+   "lon": 150.03,
+   "lat": -33.36,
+   "built": false
   },
-  "farm": {
-   "el": 7.398333333333333,
-   "ers": 0.0,
-   "dropin": 17.262777777777778,
-   "jet": 0.0,
-   "ethanol": 0.0,
-   "methane": 0.0,
-   "methanol": 0.0,
-   "ammonia": 0.0
+  "Tarong": {
+   "npv_bn": -6.021965795111057,
+   "breakeven_bn": 2.0433283373995437,
+   "lon": 151.92,
+   "lat": -26.78,
+   "built": false
   },
-  "construction": {
-   "el": 6.4333333333333345,
-   "ers": 0.0,
-   "dropin": 9.650000000000002,
-   "jet": 0.0,
-   "ethanol": 0.0,
-   "methane": 0.0,
-   "methanol": 0.0,
-   "ammonia": 0.0
+  "Callide": {
+   "npv_bn": -5.995800247364107,
+   "breakeven_bn": 2.0553295875606636,
+   "lon": 150.62,
+   "lat": -24.35,
+   "built": false
   },
-  "aviation": {
-   "el": 0.0,
-   "ers": 0.0,
-   "dropin": 0.0,
-   "jet": 103.65149999999997,
-   "ethanol": 0.0,
-   "methane": 0.0,
-   "methanol": 0.0,
-   "ammonia": 0.0
-  },
-  "shipping": {
-   "el": 0.0,
-   "ers": 0.0,
-   "dropin": 2.983055555555538,
-   "jet": 0.0,
-   "ethanol": 0.0,
-   "methane": 3.466858333333334,
-   "methanol": 3.416098463915255,
-   "ammonia": 1.6901820916403203
+  "Gladstone (test)": {
+   "npv_bn": -2.9284764277895605,
+   "breakeven_bn": 2.1190141814849994,
+   "lon": 151.25,
+   "lat": -23.85,
+   "built": false
   }
  },
- "demand": {
-  "ldv_petrol": 152.0252888888889,
-  "ldv_diesel": 64.93000355555557,
-  "hdv": 137.97625755555558,
-  "rail": 12.866666666666667,
-  "mining": 93.28333333333333,
-  "farm": 24.66111111111111,
-  "construction": 16.083333333333336,
-  "aviation": 103.65149999999997,
-  "shipping": 11.556194444444447
+ "corridors": {
+  "Hume (Sydney-Melbourne)": {
+   "km": 804.4093269763787,
+   "built": 1
+  },
+  "Pacific (Sydney-Brisbane)": {
+   "km": 857.760710691329,
+   "built": 1
+  },
+  "Bruce (Brisbane-Cairns)": {
+   "km": 1602.530062312314,
+   "built": 1
+  },
+  "Inland (Melbourne-Brisbane via Newell)": {
+   "km": 1617.203438736269,
+   "built": 1
+  },
+  "Western (Melbourne-Adelaide)": {
+   "km": 744.5621359677142,
+   "built": 1
+  },
+  "Eyre (Adelaide-Perth)": {
+   "km": 2779.2616136619263,
+   "built": 0
+  },
+  "Stuart (Port Augusta-Darwin)": {
+   "km": 2728.5740977831583,
+   "built": 0
+  },
+  "Great Northern (Perth-Port Hedland)": {
+   "km": 1543.9323970767693,
+   "built": 0
+  }
  },
- "fuels": {
-  "e-Ammonia": 1.7746911962223364,
-  "Bio- and e-methanol": 3.416098463915255,
-  "Tallow and UCO HEFA": 6.0,
-  "Tasmanian kelp": 6.318114999999999,
-  "Sorghum and cane ethanol": 8.0,
-  "Canola HVO": 12.0,
-  "Waste biomethane": 15.0,
-  "Forest and cane residue HTL": 18.799999999999997,
-  "Cereal straw FT": 26.400000000000002,
-  "Electrofuels (FT)": 101.26949999999992
+ "irrigated": {
+  "ord": {
+   "area_kha": 30.0,
+   "water_gl": 490.07511245911394
+  },
+  "gilbert": {
+   "area_kha": 25.0,
+   "water_gl": 416.9502921090336
+  },
+  "lagrange": {
+   "area_kha": 6.1167074801532495,
+   "water_gl": 43.0
+  },
+  "darwin": {
+   "area_kha": 49.79257038145698,
+   "water_gl": 436.0
+  },
+  "mitchell": {
+   "area_kha": 140.0,
+   "water_gl": 1489.9273488673152
+  }
  },
- "generation": {
-  "wind": 344.9051212493698,
-  "pv": 128.50710623032856
- },
- "uses": {
-  "Vehicles, rail, catenary": 158.02825681019823,
-  "Electrolysers": 246.15250959338888,
-  "Air capture": 20.932649999999967,
-  "Refineries and heat": 3.981445150375939
+ "hubs": {
+  "Karratha": {
+   "biocrude_twh": 0.2911552760552947,
+   "h2_twh": 0.04709864759718003
+  },
+  "Gladstone": {
+   "biocrude_twh": 12.973125,
+   "h2_twh": 2.0985937500000005
+  },
+  "Darwin": {
+   "biocrude_twh": 4.74236687389555,
+   "h2_twh": 0.7671475825419274
+  }
  }
 }

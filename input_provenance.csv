@@ -124,6 +124,8 @@ Life-cycle factor efuel_ft_wind,0.005,t CO2-e/MWh,plant only; electricity counte
 Life-cycle factor e_methanol,0.005,t CO2-e/MWh,plant only; electricity counted at generation,ICAO doc 06 (June 2025); NREL,0.0030-0.0100,energy-supply boundary
 Life-cycle factor e_methane,0.005,t CO2-e/MWh,methanation plant only; electricity counted at generation; leakage added separately,ICAO doc 06 (June 2025); NREL,0.0030-0.0100,energy-supply boundary
 Life-cycle factor bio_methanol,0.01,t CO2-e/MWh,reforming of biomethane; leakage counted on the methane,ICAO doc 06 (June 2025); NREL,0.0050-0.0200,energy-supply boundary
+Life-cycle factor csp,0.02,t CO2-e/MWh,"NREL LCA Harmonization, concentrating solar power median ~22 g/kWh",ICAO doc 06 (June 2025); NREL,0.0120-0.0400,energy-supply boundary
+Life-cycle factor crop_htl,0.0432,t CO2-e/MWh,"screening: cultivation machinery, drip, desalination and pump plant, HTL and hydrotreater construction; desert land has no displaced food crop (ILUC 0); pyrolysis gas, N2O and fertiliser counted separately",ICAO doc 06 (June 2025); NREL,0.0252-0.0900,energy-supply boundary
 Life-cycle factor e_ammonia,0.005,t CO2-e/MWh,plant only; high end adds engine N2O slip (uncertain),ICAO doc 06 (June 2025); NREL,0.0030-0.0600,energy-supply boundary
 Methane leakage,0.01,fraction of biomethane produced,screening,,0-0.05,GWP100 27.0 (AR6 non-fossil)
 Kelp tissue nitrogen,12.0,kg N/dry t,screening (refinery N recovery),,,
