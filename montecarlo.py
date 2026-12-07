@@ -46,6 +46,15 @@ def draw(rng):
         p["electrolyser"][k] = min(0.95, p["electrolyser"][k] * u(0.8, 1.1))
     p["h2_storage_aud_mwh_el"] = p.get("h2_storage_aud_mwh_el", 0.0) * u(0.3, 5.0)
     p["_brent"] = float(rng.lognormal(np.log(I.BRENT_DIST["median"]), I.BRENT_DIST["sigma"]))
+    # v8 arid-land chain (drawn after Brent so earlier draws are unchanged)
+    p["agro"]["water_cost_mult"] = u(0.7, 1.5)
+    p["agro"]["gas_aud_gj"] = u(8.0, 16.0)
+    # v9: crop yield, nutrient recovery, aqueous-phase treatment and heat-technology capital
+    p["agro"]["yield_mult"] = u(0.7, 1.1)
+    p["agro"]["recover_mult"] = u(0.5, 1.0)
+    p["agro"]["aq_treat_aud_odt"] = u(10.0, 60.0)
+    p["agro"]["csp_capex_mult"] = u(0.8, 1.5)
+    p["agro"]["htgr_capex_mult"] = u(0.6, 1.4)
     return p
 
 
@@ -67,7 +76,9 @@ def run():
                          fossil_bn=I.fossil_cost_at_brent(brent, f25, f26),
                          breakeven_brent=I.breakeven_brent(S["objective_bn"], f25, f26),
                          breakeven_brent_reconciled=I.breakeven_brent(S["objective_bn"] + rec_off, f25, f26),
-                         cheaper_reconciled=S["objective_bn"] + rec_off < I.fossil_cost_at_brent(brent, f25, f26)))
+                         cheaper_reconciled=S["objective_bn"] + rec_off < I.fossil_cost_at_brent(brent, f25, f26),
+                         crop_kha=S["agro"]["total_area_mha"] * 1000 if S["agro"].get("enabled") else 0.0,
+                         htgr_modules=sum(S["agro"].get("htgr_modules", {}).values())))
     cost = np.array([r["cost_bn"] for r in rows])
     kelp = np.array([r["kelp_km2"] for r in rows])
     be = np.array([r["breakeven_brent"] for r in rows])
@@ -89,6 +100,16 @@ def run():
                 breakeven_reconciled_p5=float(np.percentile([r["breakeven_brent_reconciled"] for r in rows], 5)),
                 breakeven_reconciled_p95=float(np.percentile([r["breakeven_brent_reconciled"] for r in rows], 95)),
                 cheaper_reconciled=int(sum(r["cheaper_reconciled"] for r in rows)))
+    # v9: reconciled cost distribution against the three fixed petroleum benchmarks (reconciliation held fixed)
+    rc = cost + rec_off
+    f26a = C["fossil_cost_bn"]["avg2026"]
+    summ.update(reconciled_median=float(np.median(rc)), reconciled_p5=float(np.percentile(rc, 5)),
+                reconciled_p95=float(np.percentile(rc, 95)), reconciled_beat_2025=int((rc < f25).sum()),
+                reconciled_beat_avg2026=int((rc < f26a).sum()), reconciled_beat_oct2026=int((rc < f26).sum()),
+                crop_area_median_kha=float(np.median([r["crop_kha"] for r in rows])),
+                crop_area_p5_kha=float(np.percentile([r["crop_kha"] for r in rows], 5)),
+                crop_area_p95_kha=float(np.percentile([r["crop_kha"] for r in rows], 95)),
+                htgr_any=int(sum(r["htgr_modules"] > 0 for r in rows)))
     json.dump(dict(summary=summ, rows=rows), open(O.OUT / "montecarlo.json", "w"), indent=0, default=float)
     return summ
 

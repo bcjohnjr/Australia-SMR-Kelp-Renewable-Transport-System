@@ -109,7 +109,7 @@ def reconcile(S=None, R=None, V=None):
     years = V["years"] if V else {}
     inv = methane_inventory({y: v["turbine_twh"] / p["turb_eff"] for y, v in years.items()}, ch4_assigned)
     store_cost = O._base_params()["reserve"]["storage_cost"]
-    ch4_price = S["shadow_aud_mwh"]["methane"]
+    ch4_price = p["methane_aud_mwh"]          # incremental methane cost used by the hourly model (v10)
     fill_bn = inv["opening_twh"] * 1e6 * ch4_price * D.crf(S["params_r"], FILL_LIFE) / 1e9
     store_bn = inv["capacity_twh"] * 1e6 * store_cost / 1e9
     vom_bn = turb_twh * 1e6 * p["turb_vom"] / 1e9

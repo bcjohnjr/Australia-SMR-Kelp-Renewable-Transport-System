@@ -1,6 +1,6 @@
-# Replacing Australia's transport fuels: electricity, biofuels and nuclear heat: model and data
+# Integrated engineering optimisation of Australia's transport decarbonisation: irrigated biomass, hydrothermal liquefaction, methane pyrolysis and solar process heat: model and data
 
-Python model for the article by Jonathan Karl Bily, Christoph Pahl and Patricia Valdés Bacallao (submitted to Science).
+Python model for the article by Jonathan Karl Bily, Christoph Pahl and Patricia Valdés Bacallao (version 9, for the Australian Journal of Mechanical Engineering).
 
 ## Reproduce
 
@@ -10,7 +10,7 @@ python run_all.py              # or --no-pdf without LibreOffice; --recalibrate 
 python test_model.py           # the tests alone
 ```
 
-Measured: 34 s for the full build with PDFs using the shipped calibration; the hourly recalibration took 283 min. Step times are written to `outputs/runtime.json` on every run.
+Measured: 151 s for the full build with PDFs using the shipped calibration; the v11 hourly recalibration (iteration, final pass, direct-loads case, verification) took 2.3 h, and the full recalibration with mechanism tests about 4.7 h (v7.1). Step times are written to `outputs/runtime.json` on every run.
 
 ## Observed data
 
@@ -32,6 +32,10 @@ Measured: 34 s for the full build with PDFs using the shipped calibration; the h
 | `layout.py` | Imported first by every script: if the files arrived as one flat folder (GitHub web upload), rebuilds `outputs/`, `observed_data/` and `illustrations/`; documents then go to `./package/` |
 | `reconcile.py` | Replaces the annual model's stylised electricity supply by the hourly final fleet: reported cost, portfolio, emissions and the ten-year turbine-methane inventory |
 | `biofuel_costs.py` | Projected production cost of each fuel pathway, today to 2050 (table S24, fig. S13) |
+| `agro.py` | v8: irrigated arid-land zones (solar-pumped desalinated, brackish, river or aquifer water; reservoirs), hemp and bamboo, HTL, methane pyrolysis and electrolytic hydrogen for hydrotreating, CSP and HTGR heat, N-P-K and carbon balances |
+| `fresh_fleet.py` | v10: seasonal freshwater supply (dam releases, groundwater, Fitzroy water harvesting into ringtanks) with PV pumps, batteries and storage sized hour by hour over 2015-2024 |
+| `water_fleet.py`, `csp_check.py` | v9: off-grid desalination fleets (RO, PV, batteries) sized hour by hour over 2015-2024; chronological check of CSP storage serving a flat heat load |
+| `figures_v8.py`, `build_ajme.py` | v8 figures (arid-land map, process flow and nutrients, cost against 2025/2026 petroleum, heat technologies) and the AJME documents |
 | `kelp.py` | Kelp zones with area, nitrogen, heatwave loss and exposure from ocean data; deployment cap |
 | `scenarios.py`, `cascade.py`, `water.py`, `feed.py`, `coproduction.py`, `adequacy.py`, `montecarlo.py`, `transition.py`, `accounts.py` | Scenarios, SMR site screen, water, aquafeed, co-products, screening lulls, Monte Carlo, transition, accounts and reconciliations |
 | `test_model.py` | Consistency, observed-data, hourly-reliability, regional-balance, verification, reconciliation, methane-balance and inventory, load-consistency, calibration and regression tests |

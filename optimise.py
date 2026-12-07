@@ -36,6 +36,7 @@ from scipy.optimize import linprog, milp, LinearConstraint, Bounds
 
 import inputs as I
 import kelp as K
+import agro
 import geo
 
 HERE = Path(__file__).resolve().parent
@@ -115,6 +116,9 @@ def _base_params():
                  avail=I.SMR["avail"], life=I.SMR["life"], steam_ratio=I.SMR["steam_max_mwth"] / I.SMR["mwe"],
                  forgone=I.SMR["steam_forgone"], max_gw={"east": 6.0, "sa": 1.2, "wa": 1.2},
                  enabled={"east": True, "sa": True, "wa": True}, fixed_gw=None),
+        # v11: nuclear power is prohibited in Australia (EPBC Act s140A; ARPANS Act s10). The central case builds no
+        # reactor; SMR and HTGR cases set nuclear_allowed=True as counterfactuals.
+        nuclear_allowed=False,
         steam_delivery={"SA": 8.0, "WA": 14.0, "VIC": 16.0, "INLAND": 8.0},
         smr_share_max={"SA": 0.6, "WA": 0.7, "VIC": 1.0, "INLAND": 0.3, "TAS": 0.0, "SE": 0.0},
         kelp=dict(level="learning", scale=1.0, cost=K.KelpCost(), forced={}, enabled=True,
@@ -134,6 +138,7 @@ def _base_params():
         reserve=dict(ch4_twh=0.0, turbine_gw=0.0, turbine_capex_kw=I.GENCOST_CAPEX["ocgt"][2050], turbine_fom=15.0,
                      storage_cost=3.0, eff=0.38),
         demand_mult={},
+        agro=agro.default_params(),
     )
 
 
@@ -158,6 +163,7 @@ def today_params():
     p["emch4"]["synth"] = 55.0
     p["dac"]["cost"] = 800.0
     p["smr"]["capex_kw"] = I.SMR["capex_kw_today"]
+    p["agro"]["year"] = 2025
     p["kelp"]["level"] = "design"
     p["kelp"]["cost"] = K.KelpCost(base_aud_t=575.0, depth_cycle_capex_km2=1.75e6, refinery_aud_t=330.0,
                                    exposure_learning=1.0, rate=0.07)
@@ -252,8 +258,19 @@ class LP:
         return res
 
 
+def allow_nuclear(p, on=True):
+    """Counterfactual switch: permit (or forbid) light-water SMRs and HTGR process-heat modules."""
+    p["nuclear_allowed"] = on
+    return p
+
+
 def solve(p=None):
     p = copy.deepcopy(p or base_params())
+    if not p.get("nuclear_allowed", True):
+        p["smr"]["enabled"] = {f: False for f in p["smr"]["enabled"]}
+        p["smr"]["fixed_gw"] = None
+        if "agro" in p:
+            p["agro"]["htgr_enabled"] = False
     r = p["r"]
     lp = LP()
     v = {}
@@ -375,15 +392,20 @@ def solve(p=None):
     emch4 = lp.var("emch4", p["emch4"]["el"] * ec_w + p["emch4"]["synth"], None if allow_e else 0.0)
     dac = lp.var("dac", p["dac"]["cost"])
     bco2 = lp.var("bio_co2", p["bio_co2"]["cost"])
+    # v8: irrigated hemp and bamboo -> HTL -> hydrotreating with pyrolysis or electrolytic hydrogen
+    agro.R = r
+    AG = agro.build(lp, p, add, heat_dem, ec_w)
 
     # hydrocarbon sources and jet allocation
     hc_src = {"kelp": kelp_out["hc"],
               "straw": {res["straw"]: p["straw"]["mwh_odt"]}, "cane": {res["cane"]: p["cane"]["mwh_odt"]},
               "forest": {res["forest"]: p["forest"]["mwh_odt"]}, "hefa": {hefa: 1.0}, "canola": {canola: 1.0},
               "eft_s": {eft_s: 1.0}, "eft_w": {eft_w: 1.0}}
+    if AG["hc"]:
+        hc_src["crop_htl"] = AG["hc"]
     jet_max = {"kelp": K.HTL["jet_max"], "straw": p["straw"]["jet_max"], "cane": p["cane"]["jet_max"],
                "forest": p["forest"]["jet_max"], "hefa": p["hefa"]["jet_max"], "canola": p["canola"]["jet_max"],
-               "eft_s": p["eft"]["jet_max"], "eft_w": p["eft"]["jet_max"]}
+               "eft_s": p["eft"]["jet_max"], "eft_w": p["eft"]["jet_max"], "crop_htl": agro.HTL_CROP["jet_max"]}
     jet_v = {}
     for k, expr in hc_src.items():
         jet_v[k] = lp.var(f"jet|{k}")
@@ -413,7 +435,8 @@ def solve(p=None):
         terms[j] = terms.get(j, 0) + c
     lp.le(terms, 0.0)
     # methane (incl. reserve)
-    terms = {wch4: -1.0, emch4: -1.0, biomeoh: p["biomeoh"]["ch4"], **{j: -c for j, c in kelp_out["ch4"].items()}}
+    terms = {wch4: -1.0, emch4: -1.0, biomeoh: p["biomeoh"]["ch4"], **{j: -c for j, c in kelp_out["ch4"].items()},
+             **{j: -c for j, c in AG["ch4"].items()}}
     for j, c in T.get("methane", {}).items():
         terms[j] = terms.get(j, 0) + c
     # firming turbines of the hourly model burn renewable methane: a fixed demand in the national methane balance
@@ -423,7 +446,7 @@ def solve(p=None):
     for j, c in T.get("methanol", {}).items():
         terms[j] = terms.get(j, 0) + c
     lp.le(terms, 0.0)
-    terms = {enh3: -1.0}
+    terms = {enh3: -1.0, **AG["ammonia"]}
     for j, c in T.get("ammonia", {}).items():
         terms[j] = terms.get(j, 0) + c
     lp.le(terms, 0.0)
@@ -438,12 +461,18 @@ def solve(p=None):
 
     # heat supply per pool
     h = p["heat"]
-    hp, tes, eb = {}, {}, {}
+    hp, tes, eb, hsup = {}, {}, {}, {}
     for pl in POOLS:
         hp[pl] = lp.var(f"hp|{pl}", h["hp_cost"])
         tes[pl] = lp.var(f"tes|{pl}", h["tes_cost"])
         eb[pl] = lp.var(f"eb|{pl}", h["eb_cost"])
         terms = {hp[pl]: -1.0, tes[pl]: -1.0, eb[pl]: -1.0}
+        hsup[pl] = agro.heat_supply_vars(lp, p, pl)
+        for k_, j in hsup[pl].items():
+            if k_ != "_mods":
+                terms[j] = -1.0
+        if "csp" in hsup[pl]:
+            lp.le({hsup[pl]["csp"]: 1.0, **{j: -agro.CSP["heat_share_max"] * c for j, c in heat_dem[pl].items()}}, 0.0)
         for (f, pp), j in steam.items():
             if pp == pl:
                 terms[j] = -1.0
@@ -460,7 +489,11 @@ def solve(p=None):
 
     # electricity balances
     loss = 1 + a["loss"]
-    terms = {w_dir: -1.0, p_dir: -1.0, p_shift: -1.0, **{smr_el[f]: -1.0 for f in FLEETS}}
+    ag = p["agro"]
+    csp_el = lp.var("csp_el", agro.csp_el_aud_mwh(ag["year"]), None if (ag["enabled"] and ag["csp_enabled"]) else 0.0)
+    terms = {w_dir: -1.0, p_dir: -1.0, p_shift: -1.0, csp_el: -1.0, **{smr_el[f]: -1.0 for f in FLEETS}}
+    for j, c in AG["el_dir"].items():
+        terms[j] = terms.get(j, 0) + c * loss
     for j, c in T.get("el", {}).items():
         terms[j] = terms.get(j, 0) + c * loss
     for j, c in el_dir_extra.items():
@@ -469,6 +502,7 @@ def solve(p=None):
     dir_load = {**{j: c for j, c in T.get("el", {}).items()}}
     for j, c in el_dir_extra.items():
         dir_load[j] = dir_load.get(j, 0) + c
+    lp.le({csp_el: 1.0, **{j: -agro.CSP["el_share_max"] * c * loss for j, c in dir_load.items()}}, 0.0)
     lp.le({p_dir: 1.0, **{j: -a["pv_dir_share"] * c * loss for j, c in dir_load.items()}}, 0.0)
     # solar-led flexible: solar e-FT, heat storage, DAC
     terms = {p_flex_s: -1.0, eft_s: p["eft"]["el"] * loss, dac: p["dac"]["el"] * loss}
@@ -478,7 +512,10 @@ def solve(p=None):
     # wind-led flexible: wind e-FT, e-methanol, e-ammonia (up to 40% solar)
     wl = {eft_w: p["eft"]["el"] * loss, emeoh: p["emeoh"]["el"] * loss, enh3: p["enh3"]["el"] * loss,
           emch4: p["emch4"]["el"] * loss}
-    lp.eq({w_flex: -1.0, p_flex_w: -1.0, **wl}, 0.0, "el_flex_wind")
+    wl_all = dict(wl)
+    for j, c in AG["el_wind"].items():
+        wl_all[j] = wl_all.get(j, 0) + c * loss
+    lp.eq({w_flex: -1.0, p_flex_w: -1.0, **wl_all}, 0.0, "el_flex_wind")
     lp.le({p_flex_w: 1.0, **{j: -a["flex_pv_share_wind_led"] * c for j, c in wl.items()}}, 0.0)
 
     # hold the flexible and heat electricity loads at the values the hourly fleet was verified on (set after the last
@@ -487,10 +524,25 @@ def solve(p=None):
     if lc:
         ef = {eft_s: p["eft"]["el"], eft_w: p["eft"]["el"], emeoh: p["emeoh"]["el"], enh3: p["enh3"]["el"],
               emch4: p["emch4"]["el"]}
-        for nm, terms in (("efuels", ef), ("dac", {dac: p["dac"]["el"]}), ("refineries_heat", dict(el_dir_extra)),
+        ef.update(AG["el_wind"])                     # v8: the hourly model counts these with the same loads
+        heat_terms = dict(el_dir_extra)
+        for j, c in AG["el_dir"].items():
+            heat_terms[j] = heat_terms.get(j, 0) + c
+        for nm, terms in (("efuels", ef), ("dac", {dac: p["dac"]["el"]}), ("refineries_heat", heat_terms),
                           ("heat_storage", dict(el_flex_s_extra))):
             if nm in lc and terms:
                 lp.eq(terms, lc[nm], "el_load_" + nm)
+        # v10: direct electricity of each transport segment too (closing the methane balance can otherwise shift a
+        # segment's vehicle choice slightly away from the loads the hourly fleet was verified on)
+        for sg, x in (lc.get("segments") or {}).items():
+            terms = {j: OPTIONS[k[1]][k[2]][1] for k, j in v.items()
+                     if k[0] == "u" and k[1] == sg and OPTIONS[k[1]][k[2]][0] == "el"}
+            if terms:
+                lp.eq(terms, x, "el_load_seg_" + sg)
+        if lc.get("ers") is not None:      # v11: catenary traffic too
+            terms = {j: ERS_RATIO for k, j in v.items() if k[0] == "ers"}
+            if terms:
+                lp.eq(terms, lc["ers"], "el_load_ers")
 
     # winter reserve turbines (fixed capacity cost; fuel balance in the methane constraint)
     rs = p["reserve"]
@@ -533,7 +585,9 @@ def solve(p=None):
     for pl in POOLS:
         dem = sum(c * val(j) for j, c in heat_dem[pl].items())
         S["heat_by_pool"][pl] = dict(demand=dem, hp=val(hp[pl]), tes=val(tes[pl]), eb=val(eb[pl]),
-                                     smr=sum(val(j) for (f, pp), j in steam.items() if pp == pl))
+                                     smr=sum(val(j) for (f, pp), j in steam.items() if pp == pl),
+                                     **{k: val(j) for k, j in hsup[pl].items() if k != "_mods"},
+                                     htgr_modules=sum(round(val(m)) for m in hsup[pl].get("_mods", [])))
     S["kelp_km2"] = {z: val(j) for z, j in kv.items()}
     S["kelp_total_km2"] = sum(S["kelp_km2"].values())
     S["kelp_dry_mt"] = sum(ztab[z]["dry_t_km2"] * a_ / 1e6 for z, a_ in S["kelp_km2"].items())
@@ -550,11 +604,12 @@ def solve(p=None):
                       "efuel_ft_wind": hc("eft_w"), "ethanol": val(etoh), "alcohol_to_jet": val(atj),
                       "waste_biomethane": val(wch4), "kelp_methane": sum(c * val(j) for j, c in kelp_out["ch4"].items()),
                       "e_methanol": val(emeoh), "bio_methanol": val(biomeoh), "e_ammonia": val(enh3),
-                      "e_methane": val(emch4)}
+                      "e_methane": val(emch4), "crop_htl": hc("crop_htl") if "crop_htl" in hc_src else 0.0}
     S["methane_balance_twh"] = dict(
         waste_biomethane=val(wch4), kelp_methane=S["fuels_twh"]["kelp_methane"], e_methane=val(emch4),
         transport=sum(c * val(j) for j, c in T.get("methane", {}).items()), bio_methanol=p["biomeoh"]["ch4"] * val(biomeoh),
-        turbines=p.get("turbine_ch4_twh", 0.0), reserve=p["reserve"]["ch4_twh"])
+        turbines=p.get("turbine_ch4_twh", 0.0), reserve=p["reserve"]["ch4_twh"],
+        crop_htl_offgas=sum(c * val(j) for j, c in AG["ch4"].items()))
     S["jet_by_source_twh"] = {k: val(j) for k, j in jet_v.items()}
     S["jet_by_source_twh"]["atj"] = val(atj)
     S["residues_mt"] = {k: val(j) for k, j in res.items()}
@@ -573,11 +628,21 @@ def solve(p=None):
         efuels=el_efuels, dac=p["dac"]["el"] * val(dac),
         heat_storage=sum(c * val(j) for j, c in el_flex_s_extra.items()))
     S["generation_twh"] = dict(wind=sum(S["wind_twh"]), pv=sum(S["pv_twh"]),
-                               smr=sum(d["el_twh"] for d in S["smr"].values()))
+                               smr=sum(d["el_twh"] for d in S["smr"].values()), csp=val(csp_el))
+    S["agro"] = agro.results(val, AG, p, {pl: {k: val(j) for k, j in hsup[pl].items() if k != "_mods"} for pl in POOLS},
+                             val(csp_el))
+    if S["agro"]["enabled"]:
+        S["agro"]["htgr_modules"] = {**{pl: sum(round(val(m)) for m in hsup[pl].get("_mods", [])) for pl in POOLS},
+                                     "HUB": sum(round(val(m)) for m in AG.get("htgr_mods", {}).get("HUB", []))}
+    if S["agro"]["enabled"]:
+        S["electricity_twh"]["agro_dir"] = sum(c * val(j) for j, c in AG["el_dir"].items())
+        S["electricity_twh"]["agro_h2"] = sum(c * val(j) for j, c in AG["el_wind"].items())
     S["generation_total_twh"] = sum(S["generation_twh"].values())
     S["carrier_twh"] = {car: sum(c * val(j) for j, c in d.items()) for car, d in T.items()}
     # costs and emissions
     S["fossil_cost_bn"] = {per: sum(I.fossil_price(s, per) * D[s] for s in D) / 1000 for per in ("avg2025", "oct2026")}
+    S["fossil_cost_bn"]["avg2026"] = I.fossil_cost_at_brent(I.BRENT_2026["avg2026"], S["fossil_cost_bn"]["avg2025"],
+                                                            S["fossil_cost_bn"]["oct2026"])
     S["fossil_wtw_mt"] = sum(I.co2_t_per_mwh(s) * D[s] for s in D)
     S["fossil_scope1_mt"] = sum(I.co2_t_per_mwh(s, "s1") * D[s] for s in D)
     S["names"] = {lp.names[i]: float(x[i]) for i in range(len(x)) if abs(x[i]) > 1e-9}
@@ -616,6 +681,8 @@ LCA = {
     "e_methanol": dict(core=0.005, iluc=0.0, lo=0.003, hi=0.010, src="plant only; electricity counted at generation"),
     "e_methane": dict(core=0.005, iluc=0.0, lo=0.003, hi=0.010, src="methanation plant only; electricity counted at generation; leakage added separately"),
     "bio_methanol": dict(core=0.010, iluc=0.0, lo=0.005, hi=0.020, src="reforming of biomethane; leakage counted on the methane"),
+    "csp": dict(core=0.020, iluc=0.0, lo=0.012, hi=0.040, src="NREL LCA Harmonization, concentrating solar power median ~22 g/kWh"),
+    "crop_htl": dict(core=12.0 * GMJ, iluc=0.0, lo=7.0 * GMJ, hi=25.0 * GMJ, src="screening: cultivation machinery, drip, desalination and pump plant, HTL and hydrotreater construction; desert land has no displaced food crop (ILUC 0); pyrolysis gas, N2O and fertiliser counted separately"),
     "e_ammonia": dict(core=0.005, iluc=0.0, lo=0.003, hi=0.060, src="plant only; high end adds engine N2O slip (uncertain)"),
 }
 CH4_KT_PER_TWH = 3.6e9 / 50.0 / 1e6     # kt CH4 per TWh (LHV 50 MJ/kg)
@@ -631,11 +698,25 @@ def residual_emissions(S, iluc_mult=None, ch4_leak=None, bound=None, breakdown=F
     bound = q["bound"] if bound is None else bound
     f = lambda k: LCA[k][bound] + (iluc_mult * LCA[k]["iluc"] if bound == "core" else (LCA[k]["iluc"] if bound == "hi" else 0.0))
     g = S["generation_twh"]
-    parts = {k: f(k) * g[k] for k in ("wind", "pv", "smr")}
+    parts = {k: f(k) * g.get(k, 0.0) for k in ("wind", "pv", "smr", "csp")}
     for k, t in S["fuels_twh"].items():
         parts[k] = f(k) * t
     ch4 = S["fuels_twh"]["waste_biomethane"] + S["fuels_twh"]["kelp_methane"] + S["fuels_twh"].get("e_methane", 0.0)
     parts["methane_leakage"] = ch4_leak * ch4 * CH4_KT_PER_TWH * GWP_CH4_BIO / 1000
+    ag = S.get("agro", {})
+    if ag.get("enabled"):
+        e = ag["emissions_mt"]
+        lk = e["gas_leakage"] * (3.0 if bound == "hi" else (0.5 if bound == "lo" else 1.0))
+        parts["fossil_gas_upstream"] = e["gas_upstream"]
+        parts["fossil_gas_leakage"] = lk
+        parts["fertiliser_n2o"] = e["n2o"] * (2.0 if bound == "hi" else (0.5 if bound == "lo" else 1.0))
+        parts["fertiliser_pk"] = e["pk_mining"]
+        parts["offgrid_pv_battery"] = (e.get("offgrid_pv", 0.0) * {"core": 1.0, "lo": 0.57, "hi": 1.43}[bound]
+                                       + e.get("offgrid_battery", 0.0))
+        heat = sum(v.get("csp", 0.0) for v in ag["heat_csp_htgr_twh"].values()) + ag["pyro_heat_twh"]["csp"]
+        nuc = sum(v.get("htgr", 0.0) for v in ag["heat_csp_htgr_twh"].values()) + ag["pyro_heat_twh"]["htgr"]
+        parts["csp_heat"] = heat * {"core": 0.008, "lo": 0.005, "hi": 0.016}[bound]
+        parts["htgr_heat"] = nuc * {"core": 0.005, "lo": 0.002, "hi": 0.012}[bound]
     tot = sum(parts.values())
     return (tot, parts) if breakdown else tot
 
@@ -643,7 +724,7 @@ def residual_emissions(S, iluc_mult=None, ch4_leak=None, bound=None, breakdown=F
 def efuel_intensity(S):
     """Endogenous life-cycle intensity of electrofuels (t CO2-e/MWh fuel): grid-mix electricity plus plant."""
     g = S["generation_twh"]
-    grid = (LCA["wind"]["core"] * g["wind"] + LCA["pv"]["core"] * g["pv"] + LCA["smr"]["core"] * g["smr"]) / max(sum(g.values()), 1e-9)
+    grid = sum(LCA[k]["core"] * g.get(k, 0.0) for k in ("wind", "pv", "smr", "csp")) / max(sum(g.values()), 1e-9)
     return dict(grid_t_mwh=grid, ft=2.40 * grid + LCA["efuel_ft_wind"]["core"], methanol=1.90 * grid + LCA["e_methanol"]["core"],
                 ammonia=1.75 * grid + LCA["e_ammonia"]["core"])
 

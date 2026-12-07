@@ -1,5 +1,5 @@
 {
-  "title": "Replacing Australia's transport fuels: electricity, biofuels and nuclear heat: model and data",
+  "title": "Integrated engineering optimisation of Australia's transport decarbonisation: model and data (v13)",
   "upload_type": "software",
   "license": "MIT",
   "creators": [
@@ -25,7 +25,14 @@
     "aquafeed",
     "desalination",
     "mixed-integer programming",
-    "Australia"
+    "Australia",
+    "hydrothermal liquefaction",
+    "methane pyrolysis",
+    "concentrated solar thermal",
+    "high-temperature gas reactor",
+    "solar pumping",
+    "nutrient recycling"
   ],
-  "description": "Python model, inputs (with a machine-readable provenance table) and outputs reproducing every number and figure of the article. Run ./run_all.sh."
+  "description": "Python model, inputs (with a machine-readable provenance table) and outputs reproducing every number and figure of the article. Run ./run_all.sh.",
+  "version": "v13"
 }

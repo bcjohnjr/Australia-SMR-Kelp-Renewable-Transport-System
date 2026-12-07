@@ -3,6 +3,8 @@ import layout  # noqa: F401  (rebuilds the folder layout if the files arrived fl
 import json
 from pathlib import Path
 
+import inputs as I
+
 HERE = Path(__file__).resolve().parent
 PKG = layout.PKG
 L = lambda f: json.loads((HERE / "outputs" / f).read_text())
@@ -14,32 +16,35 @@ def main():
     cal = json.loads((HERE / "calibration.json").read_text())
     REC, V = L("reconciled.json"), L("verify_hourly.json")
     PH = REC["portfolio_hourly"]
-    T = "Replacing Australia's transport fuels: electricity, biofuels and nuclear heat"
+    T = ("Integrated engineering optimisation of Australia's transport decarbonisation: irrigated biomass, "
+         "hydrothermal liquefaction, methane pyrolysis and solar process heat")
     sysd = D["design"]["systems"]
     batt_gw = sum(v["battery_gw"] for v in sysd.values())
     batt_gwh = sum(v["battery_gwh"] for v in sysd.values())
+    A = C["agro"]
+    fc = C["fossil_cost_bn"]
+    v8 = R["v8"]
     top = f"""# {T}
 
-Science submission package (Research Article). Authors: Jonathan Karl Bily (corresponding), Christoph Pahl, Patricia Valdés Bacallao. Prepared 16 November 2026.
+Version 13 (v13). Submission package for the Australian Journal of Mechanical Engineering (Engineers Australia / Taylor & Francis), Research Article. Authors: Jonathan Karl Bily (corresponding), Christoph Pahl, Patricia Valdés Bacallao. Prepared 6 December 2026. Version 7.1 (Science) was declined; v8 added irrigated arid-land hemp and bamboo, hydrothermal liquefaction, methane pyrolysis hydrogen for hydrotreating, HTGR and concentrated solar thermal (CSP) heat and electricity, solar-pumped desalinated, brackish, river and aquifer water with reservoirs, and closed N-P-K and carbon balances. v9 answers an informal referee report and finds the liquid-fuel sweet spot: a supply curve of 13 irrigation options shows that fresh river, dam and aquifer water in the north grows diesel and jet near 2026 petroleum prices, while desalinated water costs two to four times more; the central case uses fresh water only (desalination, sized off-grid hour by hour, is a scenario). v10 answers a second informal referee report: the central case excludes the Fitzroy under current WA policy (no new surface-water licences, Oct 2023), fresh-water storage and solar pumping are sized hour by hour through the wet-dry seasons (fresh_fleet.py), the CSP 70% cap also applies to pyrolysis heat, and the full-resource and current-plans water cases bracket the result. v11 answers a third report: the central case is nuclear-free (nuclear power is prohibited in Australia; reactors remain counterfactuals), it is named prospective freshwater development, the current-plan resource envelope is bracketed by cases without the Gilbert and the Ord, dam-charge and methane-storage sensitivities are added, and water and battery storages carry a terminal inventory condition. v12 answers a fourth report with two wording clarifications (terminal storage condition; what the Monte Carlo draws hold fixed), adds the authors' conceptual overview map as Figure 1 and redraws the model maps (Figures 2 and 3) in the same style (maps_v12.py, mapstyle.py); the model and results are unchanged from v11. v13 replaces Figure 1 with the authors' corrected overview map (not to scale; local water routes; onshore wind). See Review/Changes_v12_to_v13.md and the earlier change logs.
 
-- Submission/: manuscript (DOCX for upload; PDF reference copy with figures), a single PDF of manuscript and Supplementary Materials, and the cover letter.
-- Supplementary/: Supplementary Materials (DOCX and PDF): Materials and Methods (with the AI-use disclosure and prompts), Supplementary Text, Figs. S1 to S13, Tables S1 to S24 and the references cited only there.
-- Figures/: Figures 1 to 5 and the supplementary figures as PNG (300 dpi) and vector PDF.
-- Data/: model outputs (JSON), Source Data (Data/source_data/), the provenance table (`input_provenance.csv`), processed observations (Data/observed/: hourly capacity factors, demand, ocean, prices, fuel sales, AEMO ISP extract, raw-file manifest with SHA-256) and `runtime.json`.
+- Submission/: manuscript (DOCX for upload, PDF reference copy with figures) and cover letter.
+- Supplementary/: Supplementary Material (DOCX and PDF): Materials and Methods (with the v8 chain and the AI-use disclosure and prompts), Supplementary Text, Figs. S1 to S15, Tables S1 to S33 and the references cited only there.
+- Figures/: Figures 1 to 7 and the supplementary figures as PNG (300 dpi), TIFF (600 dpi) and vector PDF.
+- Data/: model outputs (JSON), Source Data (Data/source_data/), the provenance table (`input_provenance.csv`), processed observations (Data/observed/) and `runtime.json`.
 - Code/model/: complete model, download scripts and README; LICENSE (MIT), CITATION.cff, .zenodo.json.
-- Review/: response to the latest informal review (not for submission).
 - Repository/: `flat_upload/` holds every code and data file in one folder, ready to drop into the public repository (https://github.com/bcjohnjr/Australia-SMR-Kelp-Renewable-Transport-System); the code rebuilds its sub-folders by itself.
 
-Format: title {st['title_chars']} characters (Science limit 96), one-sentence summary {st['summary_chars']} characters, abstract {st['abstract_words']} words, main text {st['main_words']:,} words, {st['display_items']} figures, {st['main_references']} references in the main text ({st['references']} with those cited only in the supplementary materials).
+Format: abstract {st['abstract_words']} words, main text {st['main_words']:,} words, {st['figures']} figures, 3 tables, {st['main_references']} references in the main text ({st['references']} with those cited only in the supplementary material).
 
-Reproduce: `python Code/model/run_all.py` (any OS; `--no-pdf` without LibreOffice). Measured on the authors' Linux machine: {rt.get('total', 0):.0f} s using the shipped hourly calibration; `--recalibrate` re-runs the hourly model over ten weather years ({cal.get('runtime_s', 0) / 60:.0f} min).
+Reproduce: `python Code/model/run_all.py` (any OS; `--no-pdf` without LibreOffice). Measured: {rt.get('total', 0):.0f} s using the shipped hourly calibration; `--recalibrate` re-runs the full hourly calibration over ten weather years including the mechanism tests (about 4.7 h measured for v7.1); the v11 recalibration of the iteration, final pass, direct-loads case and verification took {cal.get('runtime_s', 0) / 3600:.1f} h.
 
-Headline results (central learning case, annual programme reconciled with the hourly model's final fleet): system cost AUD {REC['reconciled_cost_bn']:.2f} bn/yr (annual programme alone {C['objective_bn']:.2f}); break-even Brent US${R['fossil_breakeven']['reconciled_brent_usd']:.0f}/bbl (Monte Carlo median US${MC['breakeven_reconciled_median']:.0f}, conditional on the assumed input distributions); supply-chain emissions -{REC['wtw_reduction_pct']:.1f}%; catenary {C['ers_km_electrified']:,.0f} km; kelp {C['kelp_total_km2']:,.0f} km² (hypothetical deployment; no-kelp case +AUD {R['kelp_sens']['no kelp']['extra_bn']:.2f} bn/yr); electricity fleet {PH['wind_gw']:.0f} GW wind, {PH['pv_gw']:.0f} GW solar, batteries {batt_gw:.0f} GW / {batt_gwh:.0f} GWh, turbines {PH['turbine_gw']:.1f} GW; direct loads AUD {cal['hourly_pass2']['direct']:.0f}/MWh with electrolysers, {cal['inflexible']['price_direct_aud_mwh']:.0f} without; final fleet verified hour by hour in every year 2015-2024, worst-year unserved {max(v['unserved_mwh'] for v in V['years'].values()):.0f} MWh; no SMRs in the long-run optimum.
+Headline results (central 2050 learning case; cost with the hourly model's final fleet): system cost AUD {REC['reconciled_cost_bn']:.2f} bn/yr (annual programme {C['objective_bn']:.2f}) against pre-tax petroleum AUD {fc['avg2025']:.1f} bn (2025 average), {fc['avg2026']:.1f} bn (2026 average, Brent US${I.BRENT_2026['avg2026']:.0f}) and {fc['oct2026']:.1f} bn (October 2026 peak); break-even Brent US${R['fossil_breakeven']['reconciled_brent_usd']:.0f}/bbl; Monte Carlo cost median AUD {MC['reconciled_median']:.1f} bn (5-95% {MC['reconciled_p5']:.1f}-{MC['reconciled_p95']:.1f}), cheaper than 2025 / 2026-estimate / Oct-2026 petroleum in {MC['reconciled_beat_2025'] / 10:.1f} / {MC['reconciled_beat_avg2026'] / 10:.1f} / {MC['reconciled_beat_oct2026'] / 10:.1f}% of draws; life-cycle emissions -{REC['wtw_reduction_pct']:.1f}% (fossil carbon kept solid as carbon black {A['fossil_carbon_retained_mt_co2']:.2f} Mt CO2e and potential biochar removal {A['cdr_total_mt']:.2f} Mt reported separately); irrigated land {A['total_area_mha'] * 1000:,.0f} kha in {sum(1 for z in A['zones'].values() if z['area_mha'] > 1e-4)} of {len(A['zones'])} candidate zones (fresh water only), {A['total_water_km3']:.2f} km³/yr of water, {A['fuel_twh']:.0f} TWh/yr of diesel and jet; pyrolysis hydrogen {A['h2_twh']['pyrolysis']:.1f} TWh/yr from {A['gas_pj']:.0f} PJ of gas; CSP heat {v8['central']['csp_heat_twh']:.1f} TWh/yr, HTGR modules built {sum(A['htgr_modules'].values())} (without CSP: {sum((v8['no_csp']['htgr_modules'] or {}).values())}); N-P-K balances close exactly; catenary {C['ers_km_electrified']:,.0f} km; kelp {C['kelp_total_km2']:,.0f} km²; electricity fleet {PH['wind_gw']:.0f} GW wind, {PH['pv_gw']:.0f} GW solar, batteries {batt_gw:.0f} GW / {batt_gwh:.0f} GWh, turbines {PH['turbine_gw']:.1f} GW, verified hour by hour in every year 2015-2024 (worst-year unserved {max(v['unserved_mwh'] for v in V['years'].values()):.0f} MWh); no SMRs in the long-run optimum.
 """
     (PKG / "README.md").write_text(top)
     code = f"""# {T}: model and data
 
-Python model for the article by Jonathan Karl Bily, Christoph Pahl and Patricia Valdés Bacallao (submitted to Science).
+Python model for the article by Jonathan Karl Bily, Christoph Pahl and Patricia Valdés Bacallao (version 9, for the Australian Journal of Mechanical Engineering).
 
 ## Reproduce
 
@@ -49,7 +54,7 @@ python run_all.py              # or --no-pdf without LibreOffice; --recalibrate 
 python test_model.py           # the tests alone
 ```
 
-Measured: {rt.get('total', 0):.0f} s for the full build with PDFs using the shipped calibration; the hourly recalibration took {cal.get('runtime_s', 0) / 60:.0f} min. Step times are written to `outputs/runtime.json` on every run.
+Measured: {rt.get('total', 0):.0f} s for the full build with PDFs using the shipped calibration; the v11 hourly recalibration (iteration, final pass, direct-loads case, verification) took {cal.get('runtime_s', 0) / 3600:.1f} h, and the full recalibration with mechanism tests about 4.7 h (v7.1). Step times are written to `outputs/runtime.json` on every run.
 
 ## Observed data
 
@@ -71,6 +76,10 @@ Measured: {rt.get('total', 0):.0f} s for the full build with PDFs using the ship
 | `layout.py` | Imported first by every script: if the files arrived as one flat folder (GitHub web upload), rebuilds `outputs/`, `observed_data/` and `illustrations/`; documents then go to `./package/` |
 | `reconcile.py` | Replaces the annual model's stylised electricity supply by the hourly final fleet: reported cost, portfolio, emissions and the ten-year turbine-methane inventory |
 | `biofuel_costs.py` | Projected production cost of each fuel pathway, today to 2050 (table S24, fig. S13) |
+| `agro.py` | v8: irrigated arid-land zones (solar-pumped desalinated, brackish, river or aquifer water; reservoirs), hemp and bamboo, HTL, methane pyrolysis and electrolytic hydrogen for hydrotreating, CSP and HTGR heat, N-P-K and carbon balances |
+| `fresh_fleet.py` | v10: seasonal freshwater supply (dam releases, groundwater, Fitzroy water harvesting into ringtanks) with PV pumps, batteries and storage sized hour by hour over 2015-2024 |
+| `water_fleet.py`, `csp_check.py` | v9: off-grid desalination fleets (RO, PV, batteries) sized hour by hour over 2015-2024; chronological check of CSP storage serving a flat heat load |
+| `figures_v8.py`, `build_ajme.py` | v8 figures (arid-land map, process flow and nutrients, cost against 2025/2026 petroleum, heat technologies) and the AJME documents |
 | `kelp.py` | Kelp zones with area, nitrogen, heatwave loss and exposure from ocean data; deployment cap |
 | `scenarios.py`, `cascade.py`, `water.py`, `feed.py`, `coproduction.py`, `adequacy.py`, `montecarlo.py`, `transition.py`, `accounts.py` | Scenarios, SMR site screen, water, aquafeed, co-products, screening lulls, Monte Carlo, transition, accounts and reconciliations |
 | `test_model.py` | Consistency, observed-data, hourly-reliability, regional-balance, verification, reconciliation, methane-balance and inventory, load-consistency, calibration and regression tests |

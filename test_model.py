@@ -39,12 +39,13 @@ def test_fuel_balances(S):
     c = S["carrier_twh"]
     f = S["fuels_twh"]
     hc = sum(f[k] for k in ("kelp_hc", "straw_ft", "cane_htl", "forest_htl", "hefa", "canola_hvo", "efuel_ft_solar",
-                            "efuel_ft_wind"))
+                            "efuel_ft_wind", "crop_htl"))
     assert hc + f["alcohol_to_jet"] >= c.get("dropin", 0) + c.get("jet", 0) - 1e-5, "drop-in plus jet not supplied"
     assert f["ethanol"] >= c.get("ethanol", 0) + f["alcohol_to_jet"] / 0.925 - 1e-5, "ethanol balance"
-    assert f["waste_biomethane"] + f["kelp_methane"] >= c.get("methane", 0) + 1.5 * f["bio_methanol"] - 1e-5, "methane balance"
+    assert f["waste_biomethane"] + f["kelp_methane"] + S["methane_balance_twh"].get("crop_htl_offgas", 0.0) >= c.get("methane", 0) + 1.5 * f["bio_methanol"] - 1e-5, "methane balance"
     assert f["e_methanol"] + f["bio_methanol"] >= c.get("methanol", 0) - 1e-5, "methanol balance"
-    assert f["e_ammonia"] >= c.get("ammonia", 0) - 1e-5, "ammonia balance"
+    n_makeup = S["agro"]["npk"]["N"]["makeup_kt"] * 0.00628 if S.get("agro", {}).get("enabled") else 0.0
+    assert f["e_ammonia"] >= c.get("ammonia", 0) + n_makeup - 1e-5, "ammonia balance"
 
 
 def test_electricity_balance(S):
@@ -58,7 +59,7 @@ def test_electricity_balance(S):
 def test_heat_balance(S):
     """Each regional heat pool is fully supplied."""
     for pl, h in S["heat_by_pool"].items():
-        supply = h["hp"] + h["tes"] + h["eb"] + h["smr"]
+        supply = h["hp"] + h["tes"] + h["eb"] + h["smr"] + h.get("csp", 0.0) + h.get("htgr", 0.0)
         assert supply >= h["demand"] - 1e-5, f"heat pool {pl} short"
 
 
@@ -187,7 +188,7 @@ def test_methane_balance(S):
     """The turbines' methane is supplied inside the annual model: supply covers transport, bio-methanol and turbine
     use, waste biomethane stays within its cap, and the methane assigned covers the verified turbine fuel (2%)."""
     mb = S["methane_balance_twh"]
-    supply = mb["waste_biomethane"] + mb["kelp_methane"] + mb["e_methane"]
+    supply = mb["waste_biomethane"] + mb["kelp_methane"] + mb["e_methane"] + mb.get("crop_htl_offgas", 0.0)
     use = mb["transport"] + mb["bio_methanol"] + mb["turbines"] + mb["reserve"]
     assert supply >= use - 1e-6, f"methane supply {supply:.3f} < use {use:.3f}"
     assert mb["waste_biomethane"] <= O._base_params()["wch4"]["cap"] + 1e-6, "waste biomethane above cap"
@@ -243,12 +244,74 @@ def test_regional_reliability(S):
 
 def test_regression(S):
     """Headline values of the submitted results (calibrated); update deliberately when the model changes."""
-    ref = dict(objective_bn=80.168, ers_km_electrified=5626.5, kelp_total_km2=3008.7, wtw_reduction_pct=92.04)
+    ref = dict(objective_bn=75.426, ers_km_electrified=5626.5, kelp_total_km2=1437.9, wtw_reduction_pct=91.83)
     for k, v in ref.items():
         assert abs(S[k] - v) <= 0.002 * abs(v), f"regression: {k} = {S[k]:.4f}, reference {v}"
     R = L("reconciled.json")
-    for k, v in dict(reconciled_cost_bn=85.49, wtw_reduction_pct=91.80).items():
+    for k, v in dict(reconciled_cost_bn=80.00, wtw_reduction_pct=91.61).items():
         assert abs(R[k] - v) <= 0.002 * abs(v), f"regression (reconciled): {k} = {R[k]:.4f}, reference {v}"
+
+
+def test_agro_balances(S):
+    """v8 chain: nutrients close (recycled + make-up = crop removal + losses), hydrogen covers hydrotreating, zone
+    areas within caps, pyrolysis heat covered by band, carbon fully placed, CSP within its share of each heat pool."""
+    import agro as AG
+    a = S["agro"]
+    assert a["enabled"]
+    for n, d in a["npk"].items():
+        assert abs(d["recycled_kt"] + d["makeup_kt"] - d["removal_kt"] - d["losses_kt"]) < 1e-6, f"{n} does not close"
+        assert d["makeup_kt"] >= -1e-9
+    h2 = a["h2_twh"]["pyrolysis"] + a["h2_twh"]["electrolysis"]
+    assert h2 >= a["total_harvest_mt"] * AG.HTL_CROP["h2_mwh"] - 1e-6, "hydrotreating hydrogen short"
+    for z, d in a["zones"].items():
+        assert d["area_mha"] <= d["cap_mha"] + 1e-9, f"zone {z} above cap"
+    ph = a["pyro_heat_twh"]
+    assert abs(sum(ph.values()) - a["h2_twh"]["pyrolysis"] * AG.PYRO["heat_mwh"]) < 1e-6, "pyrolysis heat"
+    assert ph["csp"] <= (a["h2_twh"]["pyrolysis"] * AG.PYRO["heat_mwh"] * AG.PYRO["heat_split"][0]
+                         * AG.CSP["heat_share_max"] + 1e-6), "CSP above its 70% share of the heat below 565 C"
+    c = a["carbon_mt"]
+    assert abs(c["soil"] + c["store"] + c["sale"] - c["pyrolysis_c"]) < 1e-6, "pyrolysis carbon not placed"
+    assert c["soil"] <= AG.PYRO["soil_max_t_ha"] * a["total_area_mha"] + 1e-6, "soil carbon above rate cap"
+    for pl, h in S["heat_by_pool"].items():
+        assert h.get("csp", 0.0) <= AG.CSP["heat_share_max"] * h["demand"] + 1e-6, f"CSP share in {pl}"
+    assert abs(sum(a["area_mha"].values()) - a["total_area_mha"]) < 1e-9
+
+
+def test_fresh_water(S):
+    """v10: seasonal freshwater supply never runs dry, takes at least what it delivers, water taken stays within each
+    statutory cap, and the central case respects the water-policy tiers (no Fitzroy, no desalination)."""
+    import agro as AG
+    FF = L("fresh_fleet.json")
+    for z, v in FF.items():
+        assert v["gross_per_net"] >= 1.0, f"{z}: takes less water than it delivers"
+        assert abs(v["gross_per_net"] - v["pumped_per_net"] - v["conveyance_per_net"]) < 1e-9
+        # water pumped covers demand and evaporation, up to the change in stored water over the ten years
+        assert v["pumped_per_net"] + v["storage_m3_per_m3net"] / 10 >= 1 + v["storage_evap_per_net"] - 1e-6
+        assert v["feasible_configs"] > 0 and v["infra_aud_per_m3net"] > 0
+    a = S["agro"]
+    for z, d in a["zones"].items():
+        if d["water_cap_gl"] is not None:
+            assert d["water_km3"] * 1000 <= d["water_cap_gl"] + 1e-6, f"{z} above its water cap"
+        if d["area_mha"] > 1e-9:
+            assert AG.ZONES[z].get("tier") != "excluded", f"{z} is closed by policy"
+            assert d["src"] not in ("seawater", "brackish"), f"{z}: desalination in the central case"
+    # v11: nuclear power is prohibited in Australia; the central case builds no reactor
+    assert S["smr_gw_total"] < 1e-9 and sum(a["htgr_modules"].values()) == 0, "reactor in the central case"
+    R = L("scenarios.json")["v8"]
+    c0 = R["central_loads_free"]["cost_bn"]
+    assert R["nuclear_permitted"]["cost_bn"] <= c0 + 1e-6, "permitting reactors cannot raise cost"
+    for k in ("current_plans_no_gilbert", "current_plans_no_gilbert_no_ord"):
+        assert R[k]["cost_bn"] >= R["current_plans_only"]["cost_bn"] - 1e-6, k
+    assert R["full_freshwater_resource"]["cost_bn"] <= c0 + 1e-6, "opening the Fitzroy cannot raise cost"
+    assert R["current_plans_only"]["cost_bn"] >= c0 - 1e-6, "closing prospective water cannot lower cost"
+    assert R["current_plans_only"]["zones_gl"].get("mitchell", 0) <= AG.CURRENT_PLAN_CAP_GL["mitchell"] + 1e-6
+
+
+def test_comparators_2026():
+    """2026 Brent average is the mean of the observed 2026 months and lies between the 2025 average and the peak."""
+    b = I.BRENT_2026
+    assert I.BRENT_USD_BBL["avg2025"] < b["avg2026"] < b["peak2026"] + 1e-9
+    assert abs(b["peak2026"] - I.BRENT_USD_BBL["oct2026"]) < 1e-9
 
 
 def test_scenarios():
@@ -260,7 +323,7 @@ def test_scenarios():
     for name, k in R["kelp_sens"].items():
         if name.startswith("hypothetical"):
             continue
-        assert k["cost_bn"] >= R["central"]["cost_bn"] - 1e-6, f"kelp restriction {name} lowered cost"
+        assert k["extra_bn"] >= -1e-6, f"kelp restriction {name} lowered cost"
     be = R["fossil_breakeven"]
     f = I.fossil_cost_at_brent(be["brent_usd"], be["cost_2025_bn"], be["cost_oct2026_bn"])
     assert abs(f - be["system_bn"]) < 1e-6, "break-even Brent reproduces the system cost"

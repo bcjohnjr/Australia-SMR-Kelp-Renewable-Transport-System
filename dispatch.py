@@ -135,8 +135,11 @@ def loads_from_annual(S):
             seg[s] = seg.get(s, 0.0) + v * ratio
     ers = sum(S["ers_twh"].values()) * O.ERS_RATIO
     e = S["electricity_twh"]
-    return dict(segments=seg, ers=ers, heat=e.get("refineries_heat", 0.0), heat_storage=e.get("heat_storage", 0.0),
-                efuels=e.get("efuels", 0.0), dac=e.get("dac", 0.0), vehicles_rail=e.get("vehicles_rail", 0.0))
+    # v8: HTL, pyrolysis auxiliaries and >750 C electric heating run flat with the refinery heat load; electrolytic
+    # hydrogen for hydrotreating follows the wind-led electrofuel load
+    return dict(segments=seg, ers=ers, heat=e.get("refineries_heat", 0.0) + e.get("agro_dir", 0.0),
+                heat_storage=e.get("heat_storage", 0.0), efuels=e.get("efuels", 0.0) + e.get("agro_h2", 0.0),
+                dac=e.get("dac", 0.0), vehicles_rail=e.get("vehicles_rail", 0.0))
 
 
 def load_profiles(hours_local):

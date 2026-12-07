@@ -144,6 +144,13 @@ def breakeven_brent(system_bn, cost_2025_bn, cost_oct2026_bn):
     return b0 + (system_bn - cost_2025_bn) * (b1 - b0) / (cost_oct2026_bn - cost_2025_bn)
 
 
+# 2026 comparators (v8): calendar-2026 average of EIA monthly Brent available at writing (Jan-Oct 2026; EIA STEO Nov 2026
+# full-year forecast 97.44) and the 2026 monthly peak (October, the oct2026 benchmark). Fuel bills at the 2026 average
+# are interpolated with fossil_cost_at_brent between the two priced benchmarks (2025 average and October 2026).
+_B26 = [v for k, v in _PX["brent_usd_bbl"].items() if k.startswith("2026-")]
+BRENT_2026 = dict(avg2026=sum(_B26) / len(_B26), months=len(_B26), peak2026=max(_B26), steo_full_year=97.44)
+
+
 BRENT_DIST = dict(median=80.0, sigma=0.35)   # lognormal Brent draw for the Monte Carlo (5-95%: ~45-142 US$/bbl)
 
 

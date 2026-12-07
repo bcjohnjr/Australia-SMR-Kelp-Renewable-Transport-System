@@ -110,6 +110,19 @@ def fit(target_direct, target_flex, elz_cf, h2_store, base, wind_share=None, tur
 FAST = dict(hours=720, check_years=[2019], design_years=[2019]) if os.environ.get("CAL_FAST") else {}
 
 
+def ch4_price(p):
+    """Turbine methane price for the hourly model: the annual model's incremental cost of one more TWh of methane.
+    The methane dual alone is degenerate where coproduct methane (kelp and crop HTL off-gas) or its methanol outlet
+    sits at a bound, and can be far below the cost of the next TWh (v10: A$10/MWh at the point, about A$90/MWh over
+    the next 2 TWh), which would let the hourly model burn unlimited cheap methane."""
+    import copy
+    S0 = O.solve(p)
+    q = copy.deepcopy(p)
+    q["turbine_ch4_twh"] = q.get("turbine_ch4_twh", 0.0) + 1.0
+    S1 = O.solve(q)
+    return max((S1["objective_bn"] - S0["objective_bn"]) * 1000.0, S0["shadow_aud_mwh"]["methane"])
+
+
 def wind_share_of(R):
     """Wind share of potential wind+PV generation in the hourly design (incl. curtailed energy)."""
     sysd = R["design"]["systems"]
@@ -141,7 +154,7 @@ def stage_iterate(max_it=4, start=None):
     for k in range(max_it):
         if R is None:
             S = O.solve(O.base_params())
-            R = D.run(S=S, check=False, **FAST)
+            R = D.run(S=S, check=False, methane_aud_mwh=ch4_price(O.base_params()), **FAST)
         h = hourly_prices(R)
         share = wind_share_of(R)
         loads = R["loads"]
@@ -175,7 +188,7 @@ def stage_iterate(max_it=4, start=None):
 def stage_pass1():
     base = O.base_params(calibrated=False)
     S0 = O.solve(base)
-    R1 = D.run(S=S0, check=True, **FAST)
+    R1 = D.run(S=S0, check=True, methane_aud_mwh=ch4_price(base), **FAST)
     (OUT / "dispatch_pass1.json").write_text(json.dumps(R1, indent=1, default=float))
     return R1
 
@@ -205,20 +218,20 @@ def stage_fit():
 
 def stage_pass2():
     S1 = O.solve(O.base_params())
-    R2 = D.run(S=S1, check=True, **FAST)
+    R2 = D.run(S=S1, check=True, methane_aud_mwh=ch4_price(O.base_params()), **FAST)
     (OUT / "dispatch.json").write_text(json.dumps(R2, indent=1, default=float))
 
 
 def stage_inflexible():
     S1 = O.solve(O.base_params())
-    R3 = D.run(S=S1, check=False, flexible=False, **FAST)
+    R3 = D.run(S=S1, check=False, flexible=False, methane_aud_mwh=ch4_price(O.base_params()), **FAST)
     (OUT / "dispatch_inflexible.json").write_text(json.dumps(R3, indent=1, default=float))
 
 
 def stage_inflexible_r7():
     """Direct loads only at a 7% real discount rate (comparable with grid-planning studies)."""
     S1 = O.solve(O.base_params())
-    R = D.run(S=S1, check=False, flexible=False, r=0.07, **FAST)
+    R = D.run(S=S1, check=False, flexible=False, r=0.07, methane_aud_mwh=ch4_price(O.base_params()), **FAST)
     (OUT / "dispatch_inflexible_r7.json").write_text(json.dumps(R, indent=1, default=float))
 
 
@@ -226,7 +239,7 @@ def stage_counterfactual(mode):
     """Mechanism test: the same electrofuel and air-capture energy as an equally large flexible industrial demand
     with at most 24 h of storage ("daily") or none ("flat"), against the electrolysers with seasonal hydrogen storage."""
     S1 = O.solve(O.base_params())
-    R = D.run(S=S1, check=False, flexible=mode, **FAST)
+    R = D.run(S=S1, check=False, flexible=mode, methane_aud_mwh=ch4_price(O.base_params()), **FAST)
     (OUT / f"dispatch_{mode}.json").write_text(json.dumps(R, indent=1, default=float))
 
 
@@ -253,7 +266,7 @@ def stage_methane():
     cal.update(turbine_methane_twh=alloc, turbine_methane_need_twh=need,
                turbine_methane_source="ten-year mean of the one-hour verification / turbine efficiency, rounded up",
                el_load_fixed=dict(efuels=L["efuels"], dac=L["dac"], refineries_heat=L["heat"],
-                                  heat_storage=L["heat_storage"]))
+                                  heat_storage=L["heat_storage"], segments=L["segments"], ers=L["ers"]))
     O.CALIBRATION.write_text(json.dumps(cal, indent=1, default=float))
     print(f"turbine methane {old:.4f} -> {alloc:.4f} TWh/yr (need {need:.4f})", flush=True)
     return old, alloc
@@ -265,7 +278,8 @@ H2_COSTS = (5.0, 10.0, 15.0)    # AUD per kWh of hydrogen stored (central 1.5)
 def stage_h2cost(cost, mode=True):
     """Seasonal (mode True) or daily-flexible demand re-optimised at a higher hydrogen-storage cost."""
     S1 = O.solve(O.base_params())
-    R = D.run(S=S1, check=False, flexible=mode, h2_store_aud_kwh_h2=cost, **FAST)
+    R = D.run(S=S1, check=False, flexible=mode, h2_store_aud_kwh_h2=cost, methane_aud_mwh=ch4_price(O.base_params()),
+              **FAST)
     tag = "seasonal" if mode is True else mode
     (OUT / f"dispatch_h2c{cost:g}_{tag}.json").write_text(json.dumps(R, indent=1, default=float))
 

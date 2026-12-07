@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "Replacing Australia's transport fuels: electricity, biofuels and nuclear heat: model and data"
+title: "Integrated engineering optimisation of Australia's transport decarbonisation: model and data"
+version: "v13"
 authors:
   - family-names: Bily
     given-names: Jonathan Karl
@@ -13,6 +14,6 @@ authors:
     given-names: Patricia
     affiliation: "University of Málaga, Málaga, Spain"
 license: MIT
-date-released: "2026-11-16"
-keywords: [energy systems, transport, small modular reactors, kelp, aquaculture feed, desalination, mixed-integer programming, Australia]
+date-released: "2026-12-06"
+keywords: [energy systems, transport, hydrothermal liquefaction, methane pyrolysis, concentrated solar thermal, high-temperature gas reactor, desalination, solar pumping, nutrient recycling, small modular reactors, kelp, mixed-integer programming, Australia]
 repository-code: "https://github.com/bcjohnjr/Australia-SMR-Kelp-Renewable-Transport-System"

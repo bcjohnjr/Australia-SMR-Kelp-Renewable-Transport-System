@@ -105,7 +105,8 @@ N["kelp"] = f0(C["kelp_total_km2"])
 N["kelp_mt"] = f1(C["kelp_dry_mt"])
 kf = R["kelp_forced"]
 N["kf_lo"], N["kf_hi"] = f2(min(v["extra_bn"] for v in kf.values())), f2(max(v["extra_bn"] for v in kf.values()))
-N["kf_bonney"], N["kf_wawest"] = f2(kf["bonney"]["extra_bn"]), f2(kf["wa_west"]["extra_bn"])
+_kfg = lambda z: f2(kf[z]["extra_bn"]) if z in kf else "0.00"
+N["kf_bonney"], N["kf_wawest"] = _kfg("bonney"), _kfg("wa_west")
 ky = R["kelp_yield"]
 N["k125"], N["k150"] = f0(ky["learning x1.25"]["kelp_km2"]), f0(ky["learning x1.5"]["kelp_km2"])
 zt = C["kelp_zone_table"]
@@ -769,7 +770,7 @@ SM_METHODS = [
     ("Kelp", [
         "Nine kelp zones carry learning-target yields of 6–12 t dry ha⁻¹ yr⁻¹; farm cost scales from A$370 per dry tonne "
         "at 15 t ha⁻¹ [[greene]], and hydrothermal liquefaction yields 1.90 MWh of hydrocarbon and 0.31 MWh of methane per "
-        "dry tonne [[anastasakis,elliott]]. Ocean data set four parameters by fixed rules: natural nitrogen share = months "
+        "dry tonne [[anastasakis,elliott]]. Wet kelp is taken as 12% dry matter, rounded from the mean solids of 11.8 ± 1.0% of wet weight reported for giant kelp (Macrocystis) in California [[north1987]]; applying the same fraction to golden kelp (Ecklonia radiata) is an assumption. Ocean data set four parameters by fixed rules: natural nitrogen share = months "
         "with mean nitrate ≥1 µmol/kg in 0–30 m / 12; expected heatwave loss = max(5%, 0.7 × share of 2005–2024 years with "
         "≥10 days above 20 °C for giant kelp or 23 °C for golden kelp); exposure factor = 1 + 0.03 × days a year with "
         "waves over 6 m; area = half the sea 10–100 m deep within 75 km of the zone centre, capped at 1,000 km² per zone in "
@@ -875,6 +876,7 @@ REFDB = {
     "highs": "Q. Huangfu, J. A. J. Hall, Parallelizing the dual revised simplex method. Math. Program. Comput. 10, 119–142 (2018).",
     "scipy": "P. Virtanen et al., SciPy 1.0: fundamental algorithms for scientific computing in Python. Nat. Methods 17, 261–272 (2020).",
     "hec_catenary": "C. Kayser-Bril, J. Whitmore, Overhead catenary trucking on the A20-H401 corridor (HEC Montréal, 2023).",
+    "north1987": "W. J. North, Biology of the Macrocystis resource in North America, in M. S. Doty, J. F. Caddy, B. Santelices (eds), Case Studies of Seven Commercial Seaweed Resources, FAO Fisheries Technical Paper 281 (FAO, Rome, 1987).",
     "greene": "J. M. Greene, J. Gulden, G. Wood, M. Huesemann, J. C. Quinn, Techno-economic analysis and global warming potential of a novel offshore macroalgae biorefinery. Algal Res. 51, 102032 (2020).",
     "anastasakis": "K. Anastasakis, A. B. Ross, Hydrothermal liquefaction of the brown macro-alga Laminaria saccharina. Bioresour. Technol. 102, 4876–4883 (2011).",
     "elliott": "D. C. Elliott, P. Biller, A. B. Ross, A. J. Schmidt, S. B. Jones, Hydrothermal liquefaction of biomass: developments from batch to continuous process. Bioresour. Technol. 178, 147–156 (2015).",
@@ -965,6 +967,9 @@ LEGEND_S8 = ("Fig. S8. Feeding farmed seafood from inland Australia (nutritional
              "by crop. (C) Cross-species swap of rendered by-product meal and oil (same-species feeding banned). (D) "
              "Margins of pond and recirculating (RAS) prawns and barramundi with cascade, heat-pump or gas heat, and of "
              "salmon and kingfish blocks with utility robots.")
+EXTRA_SI = []          # functions(doc) adding sections before the SI reference list (build_ajme.py)
+SI_CONTENTS = ["Figs. S1 to S13; Tables S1 to S24"]
+SI_NAME = ["Supplementary_Materials_Science.docx"]
 # ------------------------------------------------------------------------------------------ docx helpers
 LINE = [1.25]
 
@@ -1108,7 +1113,7 @@ def si():
     para(doc, TITLE, bold=True, size=13)
     para(doc, AUTHORS, size=9)
     para(doc, "Corresponding author: jonathan@cloudwashlaundry.com", size=9)
-    para(doc, "This PDF file includes: Materials and Methods; Supplementary Text; Figs. S1 to S13; Tables S1 to S24; "
+    para(doc, f"This PDF file includes: Materials and Methods; Supplementary Text; {SI_CONTENTS[0]}; "
               f"References {N_MAIN_REFS + 1} to {len(REFS)}. Other Supplementary Materials: Data S1 (input_provenance.csv, "
               "outputs and Source Data), Code S1.", size=8.5, italic=True)
     head(doc, "Materials and Methods")
@@ -1418,11 +1423,13 @@ def si():
             para(doc, cap, size=8.5)
             continue
         para(doc, cap, bold=True, size=8.5)
+    for fn in EXTRA_SI:
+        fn(doc)
     head(doc, "References")
     for i, r in enumerate(REFS, 1):
         if i > N_MAIN_REFS:
             para(doc, f"{i}. {r}", size=8, space=2)
-    path = PKG / "Supplementary" / "Supplementary_Materials_Science.docx"
+    path = PKG / "Supplementary" / SI_NAME[0]
     doc.save(path)
     return path
 

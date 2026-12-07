@@ -8,7 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OBSERVED = ("aps_2025.json", "cf_hourly.npz", "demand_hourly.npz", "isp_2026.json", "kelp_ocean.json", "prices.json",
             "raw_manifest.json", "sites.json")
-ILLUSTRATIONS = ("grid_harvester_side.jpg", "grid_harvester_top.jpg")
+ILLUSTRATIONS = ("grid_harvester_side.jpg", "grid_harvester_top.jpg", "australia_overview_map.png")
 ROOT_FILES = ("calibration.json",)          # stay beside the code
 
 # inside the submission package the model lives in <package>/Code/model; elsewhere documents go to ./package

@@ -1,4 +1,4 @@
-"""Figures 1-6 and Supplementary Figures (PNG at 300 dpi and vector PDF). Each function returns its source data."""
+"""Figures 2-6 and Supplementary Figures (PNG at 300 dpi and vector PDF). Each function returns its source data."""
 import layout  # noqa: F401  (rebuilds the folder layout if the files arrived flat)
 import json
 import math
@@ -38,6 +38,7 @@ HALO = [pe.withStroke(linewidth=2.4, foreground="white")]
 def save(fig, name):
     fig.savefig(FIG / f"{name}.png", dpi=300, bbox_inches="tight")
     fig.savefig(FIG / f"{name}.pdf", bbox_inches="tight")
+    fig.savefig(FIG / f"{name}.tif", dpi=600, bbox_inches="tight", pil_kwargs={"compression": "tiff_lzw"})
     plt.close(fig)
 
 
@@ -51,8 +52,13 @@ def bar_ends(ax):
     ax.set_axisbelow(True)
 
 
-# ------------------------------------------------------------------------------------------ Figure 1 map
+# ------------------------------------------------------------------------------------------ Figure 2 map
 def fig1():
+    import maps_v12
+    return maps_v12.system_map()
+
+
+def fig1_v11():
     C, R, CA, A = L("central.json"), L("scenarios.json"), L("cascade.json"), L("feed.json")
     fig, ax = plt.subplots(figsize=(7.2, 6.4))
     ax.set_facecolor("#e6eef4")
@@ -74,7 +80,7 @@ def fig1():
     arrow([(111.6, -21.5), (112.0, -27.5), (113.2, -33.2), (116.5, -36.3), (124.0, -35.6)], "Leeuwin\nCurrent", (108.4, -19.6))
     arrow([(159.4, -17.0), (159.3, -30.0), (158.3, -36.8), (154.6, -41.6)], "East Australian\nCurrent", (155.6, -14.6))
     ax.text(137.4, -41.4, "Bonney\nupwelling", color="#4f7fa6", fontsize=6.2, style="italic", path_effects=HALO)
-    for t, xy in (("INDIAN OCEAN", (108.6, -13.2)), ("SOUTHERN OCEAN", (126.0, -41.0)), ("TASMAN SEA", (153.2, -44.0)),
+    for t, xy in (("INDIAN OCEAN", (108.6, -13.2)), ("SOUTHERN OCEAN", (126.0, -41.0)),
                   ("CORAL SEA", (150.5, -12.5)), ("ARAFURA SEA", (133.0, -9.6)), ("TIMOR SEA", (121.6, -12.0)),
                   ("Great Australian Bight", (124.4, -35.2))):
         ax.text(*xy, t, color="#5d86a8", fontsize=6.6 if t.isupper() else 6.2, style="italic", alpha=0.95,
@@ -97,7 +103,7 @@ def fig1():
         else:
             ax.scatter(x, y, s=70, facecolor="none", edgecolor=SERIES[2], lw=1.0, ls=(0, (2, 1.5)), zorder=4)
     _n = sum(1 for v in kc.values() if v >= 50)
-    ax.annotate(f"Kelp, {sum(v for v in kc.values() if v >= 50):,.0f} km²\n({_n} zones, capped;\nhypothetical)", (148.05, -43.55), (150.2, -47.9),
+    ax.annotate(f"Kelp, {sum(v for v in kc.values() if v >= 50):,.0f} km²\n({_n} zone{'s' if _n != 1 else ''}, capped;\nhypothetical)", (148.05, -43.55), (151.0, -43.6),
                 fontsize=6.3, color=INK, arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.5), zorder=6, path_effects=HALO)
     ax.text(108.8, -43.7, "Dashed: kelp zones not chosen; forcing 1,000 km²\ninto one adds AUD "
             f"{min(v['extra_bn'] for v in forced.values()):.2f}-{max(v['extra_bn'] for v in forced.values()):.2f} bn yr⁻¹",
@@ -120,6 +126,18 @@ def fig1():
         if lxy:
             ax.annotate(txt, (x, y), lxy, fontsize=5.9, color=SERIES[6], zorder=8, linespacing=1.05,
                         path_effects=HALO, arrowprops=dict(arrowstyle="-", color=SERIES[6], lw=0.5, shrinkA=1, shrinkB=3))
+    # v8: irrigated arid-land crop zones and pyrolysis/hydrotreating hubs (detail in the arid-land map)
+    AGc = C.get("agro", {})
+    if AGc.get("enabled"):
+        for z, d in AGc["zones"].items():
+            if d["area_mha"] > 1e-4:
+                ax.scatter(d["lon"], d["lat"], marker="s", s=22 + 160 * d["area_mha"], color="#8c6d1f", alpha=0.85,
+                           edgecolor="white", lw=0.8, zorder=6)
+        for h, d in AGc["hubs"].items():
+            if d["biocrude_twh"] > 1e-6:
+                off = (1.0, 0.4) if h == "Gladstone" else (0.0, 0.0)     # keep clear of the SMR test-site marker
+                ax.scatter(d["lon"] + off[0], d["lat"] + off[1], marker="D", s=34, color=SERIES[7], edgecolor=INK, lw=0.6,
+                           zorder=7.5)
     ax.set_xlim(108.0, 160.0)
     ax.set_ylim(-52.0, -8.5)
     ax.set_aspect(1 / math.cos(math.radians(28)))
@@ -133,21 +151,23 @@ def fig1():
          Line2D([], [], marker="o", ls="", color=SERIES[2], ms=7, alpha=0.8, label="Kelp farms in the 2050 solution"),
          Line2D([], [], marker="o", ls="", mfc="none", mec=SERIES[2], ms=7, label="Kelp zone not chosen"),
          Line2D([], [], marker="o", ls="", color=SERIES[1], mec=INK, ms=6,
-                label="SMR site (2 modules): NPV | break-even, AUD bn"),
+                label="Counterfactual SMR site (2 modules): NPV | break-even, AUD bn"),
          Line2D([], [], marker="s", ls="", color=SERIES[1], mec=INK, ms=6, label="*Test site, 1 module"),
          Line2D([], [], marker="^", ls="", color=SERIES[6], ms=6, label="Heat and seafood users"),
-         plt.Rectangle((0, 0), 1, 1, fc="#f3d98a", ec="#c9a227", hatch="////", label="Inland fish-feed crop belts")]
-    ax.legend(handles=h, loc="lower left", bbox_to_anchor=(0.005, 0.005), fontsize=5.9, ncol=2, frameon=True,
+         plt.Rectangle((0, 0), 1, 1, fc="#f3d98a", ec="#c9a227", hatch="////", label="Inland fish-feed crop belts"),
+         Line2D([], [], marker="s", ls="", color="#8c6d1f", ms=6, label="Irrigated hemp and bamboo (Fig. 3)"),
+         Line2D([], [], marker="D", ls="", color=SERIES[7], mec=INK, ms=5, label="Pyrolysis hydrogen and hydrotreating hub")]
+    ax.legend(handles=h, loc="lower left", bbox_to_anchor=(0.005, 0.005), fontsize=6.3, ncol=2, frameon=True,
               framealpha=0.95, facecolor="white", edgecolor=GRID, borderpad=0.5, columnspacing=1.0)
-    ax.set_title("Australia's fossil-free transport system in 2050 and the transition SMR sites", loc="left", fontsize=8.5)
-    save(fig, "Fig1_system_map")
+    ax.set_title("Australia's transport fuel system in 2050 and the counterfactual SMR sites", loc="left", fontsize=8.5)
+    save(fig, "Fig2_system_map")
     return dict(kelp_km2=kc, ers_twh=ers, sites={n: dict(npv_bn=d["npv_bn"], breakeven_bn=CA["breakeven_module_bn"][n],
                                                          lon=I.SITES[n]["lon"], lat=I.SITES[n]["lat"])
                                               for n, d in CA["sites"].items()},
                 corridors={c: dict(km=R["ers_corridors"][c]["km"], chosen_twh=ers.get(c, 0)) for c in geo.HIGHWAYS})
 
 
-# ------------------------------------------------------------------------------------------ Figure 2
+# ------------------------------------------------------------------------------------------ Figure 3
 SEG_LABEL = {"ldv_petrol": "Petrol cars", "ldv_diesel": "Diesel utes, SUVs, vans", "hdv": "Trucks and buses",
              "rail": "Rail", "mining": "Mining", "farm": "Farm machinery", "construction": "Construction",
              "aviation": "Aviation (incl. international)", "shipping": "Shipping"}
@@ -177,7 +197,7 @@ def fig2():
         ax.barh(y, v, left=left, color=SERIES[i], edgecolor="white", lw=1.0, height=0.62, label=lab)
         left += v
     for yi, s in zip(y, order):
-        ax.text(D[s] + 2, yi, f"{D[s]:.0f}", va="center", fontsize=6.5, color=INK2)
+        ax.text(D[s] + 3, yi, f"{D[s]:.0f}", va="center", fontsize=6.5, color=INK2)
     ax.set_yticks(y, [SEG_LABEL[s] for s in order])
     ax.set_xlabel("Fossil energy replaced, TWh yr⁻¹ (2025 sales)")
     ax.grid(axis="x", color=GRID, lw=0.6)
@@ -191,13 +211,15 @@ def fig2():
             ("Waste biomethane", F["waste_biomethane"]), ("Canola HVO", F["canola_hvo"]),
             ("Forest and cane residue HTL", F["forest_htl"] + F["cane_htl"]), ("Sorghum and cane ethanol", F["ethanol"]),
             ("Bio- and e-methanol", F["bio_methanol"] + F["e_methanol"]), ("Tallow and UCO HEFA", F["hefa"]),
-            ("e-Ammonia", F["e_ammonia"]), ("Tasmanian kelp", F["kelp_hc"] + F["kelp_methane"])]
+            ("e-Ammonia", F["e_ammonia"]), ("Tasmanian kelp", F["kelp_hc"] + F["kelp_methane"]),
+            ("Arid-land hemp and bamboo HTL", F.get("crop_htl", 0.0))]
     if F.get("e_methane", 0.0) > 0.05:
         srcs.append(("Synthetic methane", F["e_methane"]))
+    srcs = [t for t in srcs if t[1] >= 0.05]
     srcs.sort(key=lambda t: t[1])
     ax.barh(range(len(srcs)), [v for _, v in srcs], color=SERIES[0], height=0.62)
     for i, (_, v) in enumerate(srcs):
-        ax.text(v + 1.5, i, f"{v:.1f}", va="center", fontsize=6.3, color=INK2)
+        ax.text(v + 2.5, i, f"{v:.1f}", va="center", fontsize=6.3, color=INK2)
     ax.set_yticks(range(len(srcs)), [n for n, _ in srcs], fontsize=6.6)
     ax.set_xlabel("Fuel produced, TWh yr⁻¹")
     ax.grid(axis="x", color=GRID, lw=0.6)
@@ -211,23 +233,24 @@ def fig2():
     G = dict(wind=PH["wind_twh_potential"], pv=PH["pv_twh_potential"])
     gen = [("Wind", G["wind"]), ("Solar PV", G["pv"])]
     use = [("Vehicles, rail, catenary", E["vehicles_rail"]), ("Electrolysers", E["efuels"]), ("Air capture", E["dac"]),
-           ("Refineries and heat", E["refineries_heat"] + E["heat_storage"])]
+           ("Refineries, HTL and pyrolysis", E["refineries_heat"] + E["heat_storage"] + E.get("agro_dir", 0.0)
+            + E.get("agro_h2", 0.0))]
     for xi, items, offs in ((0, gen, 0), (1, use, 2)):
         b = 0
         for j, (n, v) in enumerate(items):
             ax.bar(xi, v, bottom=b, color=SERIES[(j + offs) % 8], edgecolor="white", lw=1.0, width=0.55, label=n)
             b += v
-        ax.text(xi, b + 6, f"{b:.0f}", ha="center", fontsize=6.5, color=INK2)
+        ax.text(xi, b + 10, f"{b:.0f}", ha="center", fontsize=6.5, color=INK2)
     ax.set_xticks([0, 1], ["Available\n(incl. curtailed)", "Used (incl. losses)"])
     ax.set_ylabel("TWh yr⁻¹")
     bar_ends(ax)
     ax.legend(fontsize=6.0, loc="upper left", bbox_to_anchor=(1.0, 1.0))
     panel(ax, "c", f"{PH['wind_gw']:.0f} GW wind, {PH['pv_gw']:.0f} GW solar (hourly fleet)")
-    save(fig, "Fig2_complete_replacement")
+    save(fig, "Fig6_complete_replacement")
     return dict(segments=rows, demand=D, fuels=dict(srcs), generation=G, uses=dict(use))
 
 
-# ------------------------------------------------------------------------------------------ Figure 3
+# ------------------------------------------------------------------------------------------ Figure 4
 def fig3():
     CA = L("cascade.json")
     W = CA["water"]
@@ -268,13 +291,13 @@ def fig3():
     ax.set_axisbelow(True)
     ax.set_xlim(0, max(vals) * 1.18)
     panel(ax, "b", "Distilled versus reverse-osmosis water")
-    save(fig, "Fig3_heat_cascade")
+    save(fig, "FigS14_heat_cascade")
     return dict(sites={s: {k: CA["sites"][s]["first_year"][k] for k, _ in parts + [("water_ml_day", "")]} for s in sites},
                 water={n: W["cases"][n] for n in names},
                 breakeven_reject_share=W["breakeven_reject_share_vs_heat_pump"])
 
 
-# ------------------------------------------------------------------------------------------ Figure 4
+# ------------------------------------------------------------------------------------------ Figure 5
 def fig4():
     R, CA = L("scenarios.json"), L("cascade.json")
     fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.1), gridspec_kw=dict(width_ratios=[1, 1.5], wspace=0.35))
@@ -312,12 +335,12 @@ def fig4():
     ax.set_title("")
     ax.text(-0.09, 1.25, "B", transform=ax.transAxes, fontsize=10, fontweight="bold")
     ax.text(0.0, 1.25, "Transition site NPV", transform=ax.transAxes, fontsize=8.5, fontweight="bold")
-    save(fig, "Fig4_smr_economics")
+    save(fig, "FigS15_smr_economics")
     return dict(sweep=sw, breakeven=be, whole_modules=wm[:6],
                 npv={k: {s: CA["variants"][k][s] for s in sites} for k, _ in var})
 
 
-# ------------------------------------------------------------------------------------------ Figure 5
+# ------------------------------------------------------------------------------------------ Figure 6
 def fig5():
     F, CP = L("feed.json"), L("coproduction.json")
     fig = plt.figure(figsize=(7.2, 5.9))
@@ -399,7 +422,7 @@ def fig5():
                 swap_kt=M.tolist(), margins=[(n, v) for n, v, _ in items])
 
 
-# ------------------------------------------------------------------------------------------ Figure 6
+# ------------------------------------------------------------------------------------------ Figure 7
 def fig6():
     R, CP, MC, C = L("scenarios.json"), L("coproduction.json"), L("montecarlo.json"), L("central.json")
     fig, axs = plt.subplots(2, 2, figsize=(7.2, 5.6), gridspec_kw=dict(hspace=0.6, wspace=0.6))
@@ -452,14 +475,12 @@ def fig6():
              ("Annual model,\ncalibrated", CAL["annual_prices_after"]["direct"], SERIES[6])]
     ys = np.arange(len(items))
     ax.barh(ys, [v for _, v, _ in items], color=[c for _, _, c in items], height=0.6)
-    ax.axvspan(141, 152, color=SERIES[7], alpha=0.18, lw=0)
-    ax.axvspan(120, 130, color=SERIES[7], alpha=0.10, lw=0)
+    ax.axvspan(141, 152, ymin=0.0, ymax=0.80, color=SERIES[7], alpha=0.18, lw=0)    # bands stop below their labels
+    ax.axvspan(120, 130, ymin=0.0, ymax=0.80, color=SERIES[7], alpha=0.10, lw=0)
     ax.text(136, -1.52, "GenCost 2050, whole grid", fontsize=4.9, color=SERIES[7], ha="center", va="top")
     ax.text(146.5, -1.1, "incl.\ntrans.", fontsize=4.9, color=SERIES[7], ha="center", va="top", linespacing=1.0)
     ax.text(125, -1.1, "excl.\ntrans.", fontsize=4.9, color=SERIES[7], ha="center", va="top", linespacing=1.0)
-    for y_, (_, v, _) in zip(ys, items):
-        ax.text(v - 3, y_, f"{v:.0f}", ha="right", va="center", fontsize=6.4, color="white", fontweight="bold")
-    ax.set_yticks(ys, [n.replace("\n", " ") for n, _, _ in items], fontsize=6.0)
+    ax.set_yticks(ys, [n.replace("\n", " ") + f" ({v:.0f})" for n, v, _ in items], fontsize=6.0)
     ax.set_ylim(len(items) - 0.4, -1.55)
     ax.set_xlim(0, 168)
     ax.set_xlabel("Direct-load electricity, AUD/MWh")
@@ -475,6 +496,7 @@ def fig6():
     s = MC["summary"]
     for val, lab, col, ha, yl in ((I_.BRENT_USD_BBL["avg2025"], "2025\naverage", INK2, "left", 0.80),
                                   (I_.BRENT_USD_BBL["oct2026"], "Oct\n2026", SERIES[7], "right", 0.80),
+                                  (I_.BRENT_2026["avg2026"], "2026\naverage", SERIES[1], "left", 0.92),
                                   (R["fossil_breakeven"]["reconciled_brent_usd"], "central\ncase", SERIES[0], "right", 0.62)):
         ax.axvline(val, ymax=yl + 0.10, color=col, lw=1.1, ls=(0, (3, 2)))
         ax.text(val + (1.5 if ha == "left" else -1.5), top * yl, lab, fontsize=5.9, color=col, ha=ha, va="bottom",
@@ -485,7 +507,7 @@ def fig6():
     ax.set_ylabel("Draws (of 1,000)")
     bar_ends(ax)
     panel(ax, "d", f"Break-even oil: median US${s['breakeven_reconciled_median']:.0f}")
-    save(fig, "Fig5_highways_firming_oil")
+    save(fig, "Fig8_highways_firming_oil")
     return dict(corridors={n: rows[n] for n in names}, winter_window=SE,
                 firmed_cost=[dict(case=n.replace("\n", " "), aud_mwh=v) for n, v, _ in items],
                 gencost_2050_aud_mwh=dict(incl_transmission=[141, 152], excl_transmission=[120, 130]),
@@ -493,6 +515,17 @@ def fig6():
 
 
 # ------------------------------------------------------------------------------------------ Supplementary figures
+def fig_overview():
+    """Figure 1 (v12): the authors' conceptual overview map, reproduced unchanged (illustration, not model output)."""
+    import matplotlib.image as mpimg
+    img = mpimg.imread(HERE / "illustrations" / "australia_overview_map.png")
+    fig, ax = plt.subplots(figsize=(7.2, 7.2 * img.shape[0] / img.shape[1]))
+    ax.imshow(img)
+    ax.axis("off")
+    save(fig, "Fig1_overview_illustration")
+    return dict(note="authors' illustration; no model data")
+
+
 def sfig_illustrations():
     import matplotlib.image as mpimg
     for k, f in (("FigS1_grid_harvester_top", "grid_harvester_top.jpg"), ("FigS2_grid_harvester_side", "grid_harvester_side.jpg")):
@@ -772,7 +805,10 @@ def sfig_gh():
 
 
 def all_figures():
-    sd = {"Fig1": fig1(), "Fig2": fig2(), "Fig3": fig3(), "Fig4": fig4(), "Fig5": fig6(), "FigS8": fig5()}
+    import figures_v8
+    v8 = figures_v8.all_v8()
+    sd = {"Fig1": fig_overview(), "Fig2": fig1(), "Fig3": v8["Fig3_arid"], "Fig4": v8["Fig4_supply"], "Fig5": v8["Fig5_flow"], "Fig6": fig2(),
+          "Fig7": v8["Fig7_cost"], "Fig8": fig6(), "FigS14": fig3(), "FigS15": fig4(), "FigS8": fig5()}
     sfig_fleet_lulls()
     sfig_capacity_factors()
     sfig_ocean()

@@ -48,6 +48,9 @@ def main():
         step(times, "dispatch.py", "resolution")
     step(times, "-c", "import grid_harvester as g; g.main()")
     step(times, "water.py")
+    step(times, "water_fleet.py")
+    step(times, "fresh_fleet.py")
+    step(times, "csp_check.py")
     step(times, "scenarios.py")
     step(times, "cascade.py")
     step(times, "feed.py")
@@ -63,7 +66,7 @@ def main():
         raise SystemExit("tests failed")
     step(times, "figures.py")
     step(times, "source_data.py")
-    step(times, "build_documents.py", *[a for a in args if a == "--no-pdf"])
+    step(times, "build_ajme.py", *[a for a in args if a == "--no-pdf"])
     times["total"] = time.time() - t0
     (HERE / "outputs" / "runtime.json").write_text(json.dumps(times, indent=1))
     step(times, "write_readme.py")
@@ -86,7 +89,7 @@ def main():
             n = "Figure_S" + stem[4:]
         else:
             n = "Figure_" + stem[3:]
-        for ext in (".png", ".pdf"):
+        for ext in (".png", ".pdf", ".tif"):
             src = f.with_suffix(ext)
             if src.exists():
                 shutil.copy(src, figs / (n + ext))
